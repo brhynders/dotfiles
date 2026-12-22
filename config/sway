@@ -227,7 +227,9 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
     # Special key to take a screenshot with grim
+    # Screenshots: Print takes the whole screen, Shift+Print a region you drag
     bindsym Print exec grim
+    bindsym Shift+Print exec grim -g "$(slurp)"
 
 #
 # Status Bar:
@@ -247,5 +249,14 @@ bar {
         inactive_workspace #323232 #323232 #5c5c5c
     }
 }
+
+# Lock after 5 minutes idle, turn the screen off after 10, lock before sleep
+exec swayidle -w \
+    timeout 300 'swaylock -f -c 000000' \
+    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 000000'
+
+# Password prompts for apps that need admin rights
+exec lxqt-policykit-agent
 
 include /etc/sway/config.d/*

@@ -7,8 +7,8 @@
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
-alias ca='tend {{host}}'
-alias cs='git add . && git commit -m "updated dotfiles" && git push origin master'
+alias ca='dots {{host}}'
+alias cs='git add . && (git diff --cached --quiet || git commit -m "updated dotfiles") && git push origin master'
 alias cp='git pull origin master'
 alias ce='zeditor ~/dotfiles'
 
