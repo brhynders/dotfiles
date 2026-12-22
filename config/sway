@@ -25,7 +25,7 @@ smart_borders on
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg ~/Images/bg.jpg fill
+output * bg ~/.backgrounds/snowy-castle.png fill
 output * scale {{wl_scale_factor}}
 #
 # Example configuration:
@@ -70,6 +70,9 @@ output * scale {{wl_scale_factor}}
 #
 # Basics:
 #
+    # Launch config with editor
+    bindsym $mod+c exec zeditor ~/dotfiles
+
     # Start a terminal
     bindsym $mod+Return exec $term
 
@@ -236,10 +239,10 @@ bar {
     # When the status_command prints a new line to stdout, swaybar updates.
     # The default just shows the current date and time.
     #status_command while date +'%Y-%m-%d %X'; do sleep 1; done
-    status_command ~/.local/bin/bstatus
+    status_command ~/.local/bin/statusline
     colors {
         statusline #ffffff
-	separator_symbol " | "
+	    separator_symbol " | "
         background #323232
         inactive_workspace #323232 #323232 #5c5c5c
     }

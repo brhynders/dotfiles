@@ -1,18 +1,45 @@
 #!/usr/bin/env bash
-# tend (bash edition): simple declarative system config for Arch Linux.
+# Simple declarative system config for Arch Linux.
 #
-# Same config format and behaviour as the Go version, pacman-family only
-# (pacman, paru, yay). State is kept as plain text lists, one item per line,
-# in ~/.local/state/tend/; it is not shared with the Go version's state.json.
+# Run as: <this script> <name> [--dry-run] [--yes] [--no-prune]
+#
+# Makes this machine match <name>.conf in CONFIG_DIR. A conf lists what the
+# machine should have, in sections; every section is optional:
+#
+#   include                 other confs to apply first: this one has the
+#     base  development     last word over what they say
+#   packages
+#     git  neovim
+#   services
+#     sshd
+#   user_services
+#     syncthing
+#   files                   source (relative to CONFIG_DIR) and destination
+#     config/bashrc -> ~/.bashrc              -> copies the file or folder
+#     config/sway   => ~/.config/sway/config  => also replaces {{variables}}
+#   variables
+#     font_size = 14
+#
+# {{hostname}} (the name given on the command line), {{user}} and {{home}}
+# are built in. Whatever an earlier run applied that is no longer in the
+# conf is removed again.
 
 set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true # keep "&" literal in ${x//a/b}
 
-TEND_DIR=$HOME/dotfiles
-STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/tend
-MODULE_FILE=module.conf
-HOST_SECTIONS="package_manager modules packages services user_services variables"
-MODULE_SECTIONS="modules packages services user_services files variables"
+# ---- configuration ----------------------------------------------------------
+
+# Where the .conf files live. File sources are relative to this folder.
+CONFIG_DIR=$HOME/dotfiles
+
+# Where the lists of what was applied are kept: plain text, one item per line.
+# Moving this makes the script forget what it applied, so nothing from earlier
+# runs is removed any more.
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles
+
+# What installs and removes packages: pacman, or an AUR helper that takes the
+# same flags (paru, yay).
+PACKAGE_MANAGER=pacman
 
 # Never removed, whether dropped from the config or dragged along by a removal.
 PROTECTED=(base filesystem glibc bash coreutils util-linux shadow pam sudo
@@ -20,60 +47,13 @@ PROTECTED=(base filesystem glibc bash coreutils util-linux shadow pam sudo
 	linux linux-lts linux-zen linux-hardened linux-firmware
 	mkinitcpio dracut grub efibootmgr cryptsetup lvm2 e2fsprogs btrfs-progs)
 
-usage() {
-	cat <<'EOF'
-tend - simple declarative system config (bash edition, Arch Linux)
+# ---- end of configuration ---------------------------------------------------
 
-Usage: tend <host> [--dry-run] [--yes] [--no-prune]
-
-Makes this machine match ~/tend/<host>.conf: installs its packages, copies
-its modules' files into place, enables its services, and cleanly removes
-whatever an earlier run applied that is no longer in the config.
-
-  --dry-run    show what would be done, change nothing
-  --yes        don't ask for confirmation
-  --no-prune   don't remove anything, only add and update
-
-The config lives in ~/tend:
-
-  desktop.conf          a host
-  base/                 a module: module.conf plus the files it installs
-    module.conf
-    bashrc
-    nvim/
-
-  # desktop.conf                    # base/module.conf
-  package_manager paru              packages
-  modules base gaming                 git  neovim
-                                    services
-  packages                            sshd
-    nvidia                          user_services
-                                      syncthing
-  variables                         files
-    font_size = 14                    bashrc -> ~/.bashrc
-                                      nvim   -> ~/.config/nvim
-                                      kitty.conf => ~/.config/kitty/kitty.conf
-                                    variables
-                                      font_size = 11
-
-Hosts take package_manager (pacman, paru or yay), modules, packages,
-services, user_services and variables. Modules take the same except
-package_manager, plus files: source -> destination copies the file as it is,
-source => destination treats it as a template and replaces {{name}} by the
-variable's value. {{hostname}}, {{user}} and {{home}} are built in.
-Destinations may use variables either way.
-EOF
-}
+SECTIONS="include packages services user_services files variables"
 
 die() {
-	printf 'tend: %s\n' "$*" >&2
+	printf 'error: %s\n' "$*" >&2
 	exit 1
-}
-
-usage_error() {
-	usage >&2
-	printf '\ntend: %s\n' "$*" >&2
-	exit 2
 }
 
 # ---- small helpers ----------------------------------------------------------
@@ -131,12 +111,11 @@ confirm() {
 
 # ---- reading the config -----------------------------------------------------
 
-# parse_conf PATH ALLOWED_SECTIONS: fills the F_* variables from one file.
+# parse_conf PATH: fills the F_* variables from one file.
 parse_conf() {
-	local path=$1 allowed=$2 line body section="" n=0 name value src dest kind seen_pm=0
+	local path=$1 allowed=$SECTIONS line body section="" n=0 name value src dest kind
 	local -a words
-	F_PM=""
-	F_MODULES=() F_PACKAGES=() F_SERVICES=() F_USER_SERVICES=()
+	F_INCLUDES=() F_PACKAGES=() F_SERVICES=() F_USER_SERVICES=()
 	F_VAR_NAMES=() F_VAR_VALUES=() F_SRC=() F_DEST=() F_WHERE=() F_TPL=()
 	while IFS= read -r line || [[ -n $line ]]; do
 		n=$((n + 1))
@@ -149,7 +128,7 @@ parse_conf() {
 			trim "${body#"$section"}"
 			body=$REPLY
 			if [[ " $allowed " != *" $section "* ]]; then
-				die "$path:$n: unknown section \"$section\" (allowed here: ${allowed// /, })"
+				die "$path:$n: unknown section \"$section\" (sections: ${allowed// /, })"
 			fi
 			if [[ -z $body ]]; then continue; fi
 		elif [[ -z $section ]]; then
@@ -190,14 +169,7 @@ parse_conf() {
 			body=${body%%[[:space:]]'#'*} # trailing comment
 			read -ra words <<<"$body"
 			case $section in
-			package_manager)
-				if ((${#words[@]} != 1 || seen_pm)); then
-					die "$path:$n: package_manager takes exactly one name"
-				fi
-				F_PM=${words[0]}
-				seen_pm=1
-				;;
-			modules) F_MODULES+=("${words[@]}") ;;
+			include) F_INCLUDES+=("${words[@]}") ;;
 			packages) F_PACKAGES+=("${words[@]}") ;;
 			services) F_SERVICES+=("${words[@]}") ;;
 			user_services) F_USER_SERVICES+=("${words[@]}") ;;
@@ -207,51 +179,46 @@ parse_conf() {
 	done <"$path"
 }
 
-names_in() { # names_in GLOB-SUFFIX: comma list in REPLY
+conf_names() { # the confs in CONFIG_DIR, as a comma list in REPLY
 	local -a out=()
 	local p
-	for p in "$TEND_DIR"/$1; do
+	for p in "$CONFIG_DIR"/*.conf; do
 		[[ -e $p ]] || continue
-		if [[ $1 == *.conf && $1 != */* ]]; then
-			p=${p##*/}
-			out+=("${p%.conf}")
-		else
-			p=${p%/*}
-			out+=("${p##*/}")
-		fi
+		p=${p##*/}
+		out+=("${p%.conf}")
 	done
 	join_by ", " "${out[@]}"
 }
 
-declare -A SEEN_MODULE=() VARS=()
-MODULES=() PACKAGES=() SERVICES=() USER_SERVICES=()
-MAP_MOD=() MAP_SRC=() MAP_DEST=() MAP_WHERE=() MAP_TPL=()
-PM=pacman
+declare -A SEEN_CONF=() VARS=()
+CONFS=() PACKAGES=() SERVICES=() USER_SERVICES=()
+MAP_CONF=() MAP_SRC=() MAP_DEST=() MAP_WHERE=() MAP_TPL=()
 
-# load_module NAME FROM: merge a module, after the modules it builds on.
-load_module() {
-	local name=$1 from=$2 path d i
-	if bad_name "$name"; then die "$from: invalid module name \"$name\""; fi
-	if [[ -n ${SEEN_MODULE[$name]+x} ]]; then return 0; fi # also stops cycles
-	SEEN_MODULE[$name]=1
-	path=$TEND_DIR/$name/$MODULE_FILE
+# load_conf NAME FROM: merge a conf, after the confs it includes, so that it
+# has the last word over them.
+load_conf() {
+	local name=${1%.conf} from=${2:+$2: } path d i
+	if bad_name "$name"; then die "${from}invalid conf name \"$1\""; fi
+	if [[ -n ${SEEN_CONF[$name]+x} ]]; then return 0; fi # also stops cycles
+	SEEN_CONF[$name]=1
+	path=$CONFIG_DIR/$name.conf
 	if [[ ! -f $path ]]; then
-		names_in "*/$MODULE_FILE"
-		die "$from: no module \"$name\" (modules there: $REPLY)"
+		conf_names
+		die "${from}no $name.conf in $CONFIG_DIR${REPLY:+ (confs there: $REPLY)}"
 	fi
-	parse_conf "$path" "$MODULE_SECTIONS"
+	parse_conf "$path"
 	# Copy before recursing: parse_conf reuses the F_* variables.
-	local -a deps=("${F_MODULES[@]}") pkgs=("${F_PACKAGES[@]}") svcs=("${F_SERVICES[@]}")
+	local -a incs=("${F_INCLUDES[@]}") pkgs=("${F_PACKAGES[@]}") svcs=("${F_SERVICES[@]}")
 	local -a usvcs=("${F_USER_SERVICES[@]}") vn=("${F_VAR_NAMES[@]}") vv=("${F_VAR_VALUES[@]}")
 	local -a src=("${F_SRC[@]}") dest=("${F_DEST[@]}") where=("${F_WHERE[@]}") tpl=("${F_TPL[@]}")
-	for d in "${deps[@]}"; do load_module "$d" "$path"; done
-	MODULES+=("$name")
+	for d in "${incs[@]}"; do load_conf "$d" "$path"; done
+	CONFS+=("$name")
 	PACKAGES+=("${pkgs[@]}")
 	SERVICES+=("${svcs[@]}")
 	USER_SERVICES+=("${usvcs[@]}")
 	for i in "${!vn[@]}"; do VARS[${vn[i]}]=${vv[i]}; done
 	for i in "${!src[@]}"; do
-		MAP_MOD+=("$name")
+		MAP_CONF+=("$name")
 		MAP_SRC+=("${src[i]}")
 		MAP_DEST+=("${dest[i]}")
 		MAP_WHERE+=("${where[i]}")
@@ -260,35 +227,11 @@ load_module() {
 }
 
 load_config() {
-	local path=$TEND_DIR/$HOST.conf hosts i m
-	if [[ ! -f $path ]]; then
-		names_in "*.conf"
-		hosts=$REPLY
-		names_in "*/$MODULE_FILE"
-		if [[ -z $hosts && -z $REPLY ]]; then
-			die "no tend config in $TEND_DIR: create a module folder with a $MODULE_FILE and a <host>.conf there"
-		elif [[ -z $hosts ]]; then
-			die "no $HOST.conf in $TEND_DIR, and no other host files there yet"
-		fi
-		die "no $HOST.conf in $TEND_DIR (hosts there: $hosts)"
-	fi
 	VARS[hostname]=$HOST VARS[user]=$(id -un) VARS[home]=$HOME
-	parse_conf "$path" "$HOST_SECTIONS"
-	local -a hmods=("${F_MODULES[@]}") hpkgs=("${F_PACKAGES[@]}") hsvcs=("${F_SERVICES[@]}")
-	local -a husvcs=("${F_USER_SERVICES[@]}") hvn=("${F_VAR_NAMES[@]}") hvv=("${F_VAR_VALUES[@]}")
-	if [[ -n $F_PM ]]; then PM=$F_PM; fi
-	for m in "${hmods[@]}"; do load_module "$m" "$path"; done
-	PACKAGES+=("${hpkgs[@]}")
-	SERVICES+=("${hsvcs[@]}")
-	USER_SERVICES+=("${husvcs[@]}")
-	for i in "${!hvn[@]}"; do VARS[${hvn[i]}]=${hvv[i]}; done # the host has the last word
+	load_conf "$HOST" ""
 	dedup PACKAGES
 	dedup SERVICES
 	dedup USER_SERVICES
-	case $PM in
-	pacman | paru | yay) ;;
-	*) die "unsupported package_manager \"$PM\" (supported: pacman, paru, yay)" ;;
-	esac
 }
 
 # ---- variables in text ------------------------------------------------------
@@ -321,17 +264,17 @@ is_binary() { # contains a NUL byte
 
 # ---- files ------------------------------------------------------------------
 
-declare -A DEST_SRC=() DEST_MOD=() DEST_OVR=() DEST_TMP=() DEST_MODE=() DEST_LINK=() DEST_STATE=()
-DESTS=() NOTES=() UNDEF_REPORT=()
+declare -A DEST_SRC=() DEST_CONF=() DEST_OVR=() DEST_TMP=() DEST_CONFE=() DEST_LINK=() DEST_STATE=()
+DESTS=() UNDEF_REPORT=()
 
-# add_file MODULE SRC DEST KIND: register one file and work out its state.
+# add_file CONF SRC DEST KIND: register one file and work out its state.
 add_file() {
-	local mod=$1 src=$2 dest=$3 kind=$4 content tmp mode cur
-	if [[ -n ${DEST_MOD[$dest]+x} && ${DEST_MOD[$dest]} != "$mod" ]]; then
-		DEST_OVR[$dest]=${DEST_MOD[$dest]}
+	local conf=$1 src=$2 dest=$3 kind=$4 content tmp mode cur
+	if [[ -n ${DEST_CONF[$dest]+x} && ${DEST_CONF[$dest]} != "$conf" ]]; then
+		DEST_OVR[$dest]=${DEST_CONF[$dest]}
 	fi
 	DEST_SRC[$dest]=$src
-	DEST_MOD[$dest]=$mod
+	DEST_CONF[$dest]=$conf
 	# Reset by assignment: `unset 'arr[$key]'` would expand $ and [ in the key.
 	DEST_LINK[$dest]="" DEST_TMP[$dest]=""
 
@@ -357,7 +300,7 @@ add_file() {
 		if ((${#UNDEFINED[@]})); then
 			dedup UNDEFINED
 			join_by "}}, {{" "${UNDEFINED[@]}"
-			UNDEF_REPORT+=("${src#"$TEND_DIR"/}: {{$REPLY}}")
+			UNDEF_REPORT+=("${src#"$CONFIG_DIR"/}: {{$REPLY}}")
 		fi
 		tmp=$(mktemp "$WORK/f.XXXXXX")
 		printf '%s' "$REPLY" >"$tmp"
@@ -366,7 +309,7 @@ add_file() {
 	mode=$(stat -c %a "$src")
 
 	if [[ -d $dest && ! -L $dest ]]; then
-		die "$dest is a directory but ${src#"$TEND_DIR"/} is a file"
+		die "$dest is a directory but ${src#"$CONFIG_DIR"/} is a file"
 	elif [[ ! -e $dest && ! -L $dest ]]; then
 		DEST_STATE[$dest]=new
 	elif [[ -L $dest || ! -f $dest ]]; then
@@ -384,21 +327,18 @@ add_file() {
 			DEST_STATE[$dest]=modified
 		fi
 	fi
-	DEST_MODE[$dest]=$mode
+	DEST_CONFE[$dest]=$mode
 }
 
 plan_files() {
-	local i mod src dest where dir top p sub e
-	local -A mapped
-	local last_mod=""
+	local i conf src dest where p
 	for i in "${!MAP_SRC[@]}"; do
-		mod=${MAP_MOD[i]} src=${MAP_SRC[i]} where=${MAP_WHERE[i]}
-		dir=$TEND_DIR/$mod
+		conf=${MAP_CONF[i]} src=${MAP_SRC[i]} where=${MAP_WHERE[i]}
 		src=${src#./}
 		src=${src%/}
 		if [[ -z $src || $src == . || $src == /* || $src == .. || $src == ../* || $src == */../* ||
-			$src == */.. || $src == "$MODULE_FILE" ]]; then
-			die "$where: source \"${MAP_SRC[i]}\" must be a file or folder inside the module"
+			$src == */.. ]]; then
+			die "$where: source \"${MAP_SRC[i]}\" must be a file or folder inside $CONFIG_DIR"
 		fi
 		render "${MAP_DEST[i]}"
 		if ((${#UNDEFINED[@]})); then
@@ -408,39 +348,21 @@ plan_files() {
 		if [[ $dest == "~" || $dest == "~/"* ]]; then dest=$HOME${dest:1}; fi
 		[[ $dest == /* ]] || die "$where: destination \"${MAP_DEST[i]}\" must start with / or ~"
 		dest=$(realpath -ms -- "$dest")
-		if [[ ! -e $dir/$src && ! -L $dir/$src ]]; then
-			die "$where: $src does not exist in $mod/"
+		src=$CONFIG_DIR/$src
+		if [[ ! -e $src && ! -L $src ]]; then
+			die "$where: ${MAP_SRC[i]} does not exist in $CONFIG_DIR"
 		fi
-		if [[ -d $dir/$src && ! -L $dir/$src ]]; then
+		if [[ -d $src && ! -L $src ]]; then
 			while IFS= read -r -d '' p; do
-				sub=${p#"$dir/$src"/}
-				add_file "$mod" "$p" "$dest/$sub" "${MAP_TPL[i]}"
-			done < <(find "$dir/$src" \( -type f -o -type l \) ! -name .gitkeep -print0 | sort -z)
+				add_file "$conf" "$p" "$dest/${p#"$src"/}" "${MAP_TPL[i]}"
+			done < <(find "$src" \( -type f -o -type l \) ! -name .gitkeep -print0 | sort -z)
 		else
-			add_file "$mod" "$dir/$src" "$dest" "${MAP_TPL[i]}"
+			add_file "$conf" "$src" "$dest" "${MAP_TPL[i]}"
 		fi
-	done
-
-	# Files that sit in a module folder but are mapped nowhere.
-	for mod in "${MODULES[@]}"; do
-		mapped=([$MODULE_FILE]=1 [.gitkeep]=1)
-		for i in "${!MAP_SRC[@]}"; do
-			if [[ ${MAP_MOD[i]} == "$mod" ]]; then
-				top=${MAP_SRC[i]#./}
-				mapped[${top%%/*}]=1
-			fi
-		done
-		for p in "$TEND_DIR/$mod"/* "$TEND_DIR/$mod"/.[!.]*; do
-			[[ -e $p || -L $p ]] || continue
-			e=${p##*/}
-			if [[ -z ${mapped[$e]+x} ]]; then
-				NOTES+=("$mod/$e is not listed under files in $mod/$MODULE_FILE, so it is not applied")
-			fi
-		done
 	done
 
 	if ((${#UNDEF_REPORT[@]})); then
-		printf 'tend: undefined variables in => templates (define them under variables in a module or the host):\n' >&2
+		printf 'error: undefined variables in => templates (define them under variables in a conf):\n' >&2
 		printf '  %s\n' "${UNDEF_REPORT[@]}" >&2
 		exit 1
 	fi
@@ -449,11 +371,11 @@ plan_files() {
 	fi
 }
 
-source_of() { # "(module)" or "(module, replaces other's)"
+source_of() { # "conf" or "conf, replaces other's"
 	if [[ -n ${DEST_OVR[$1]+x} ]]; then
-		REPLY="${DEST_MOD[$1]}, replaces ${DEST_OVR[$1]}'s"
+		REPLY="${DEST_CONF[$1]}, replaces ${DEST_OVR[$1]}'s"
 	else
-		REPLY=${DEST_MOD[$1]}
+		REPLY=${DEST_CONF[$1]}
 	fi
 }
 
@@ -486,9 +408,9 @@ write_file() {
 			run "${SUDO[@]}" ln -sfn "${DEST_LINK[$dest]}" "$dest"
 		fi
 	elif can_write "$dest"; then
-		install -D -m "${DEST_MODE[$dest]}" "${DEST_TMP[$dest]}" "$dest"
+		install -D -m "${DEST_CONFE[$dest]}" "${DEST_TMP[$dest]}" "$dest"
 	else
-		run "${SUDO[@]}" install -D -m "${DEST_MODE[$dest]}" "${DEST_TMP[$dest]}" "$dest"
+		run "${SUDO[@]}" install -D -m "${DEST_CONFE[$dest]}" "${DEST_TMP[$dest]}" "$dest"
 	fi
 }
 
@@ -553,7 +475,7 @@ plan_prune() {
 	PR_REMOVE=() PR_KEEP=() PR_PROTECTED=() PR_ORPHANS=() PR_EXTRA=() PR_BLOCKED=()
 	PR_PREVIEW_FAILED=0
 	for p in "${PACKAGES[@]}"; do want[$p]=1; done
-	for p in "${PROTECTED[@]}" "$PM"; do prot[$p]=1; done
+	for p in "${PROTECTED[@]}" "$PACKAGE_MANAGER"; do prot[$p]=1; done
 	for p in "${RM_PKGS[@]}"; do
 		if [[ -n ${prot[$p]+x} ]]; then PR_PROTECTED+=("$p"); else drop+=("$p"); fi
 	done
@@ -636,8 +558,8 @@ plan_packages() {
 	done
 	if ((${#PACKAGES[@]} == 0 && ${#stale[@]} == 0)); then return 0; fi
 	NEED_PM=1
-	command -v "$PM" >/dev/null || die "package manager \"$PM\" is not installed here"
-	command -v pacman >/dev/null || die "pacman is not installed here; this edition of tend is for Arch Linux"
+	command -v "$PACKAGE_MANAGER" >/dev/null || die "package manager \"$PACKAGE_MANAGER\" is not installed here"
+	command -v pacman >/dev/null || die "pacman is not installed here; this script is for Arch Linux"
 
 	out=$(pacman -Qq) || die "pacman -Qq failed"
 	# An empty list here would make every package look missing or removed.
@@ -670,7 +592,7 @@ print_prune() {
 		echo "  ~ package  $p  (other packages still need it: kept, as a dependency)"
 	done
 	for p in "${PR_PROTECTED[@]}"; do
-		echo "  ! package  $p  (protected: tend never removes it; do it by hand if you mean it)"
+		echo "  ! package  $p  (protected: never removed here; do it by hand if you mean it)"
 	done
 	if ((${#PR_ORPHANS[@]})); then echo "  - orphaned dependencies: ${PR_ORPHANS[*]}"; fi
 	if ((${#PR_EXTRA[@]})); then echo "  - dependencies nothing else needs: ${PR_EXTRA[*]}"; fi
@@ -680,7 +602,7 @@ print_prune() {
 	fi
 }
 
-pm_cmd() { # pm_cmd FLAGS... -- PACKAGES...: install/remove through $PM
+pm_cmd() { # pm_cmd FLAGS... -- PACKAGES...: install/remove through $PACKAGE_MANAGER
 	local -a flags=()
 	while [[ $1 != -- ]]; do
 		flags+=("$1")
@@ -688,10 +610,10 @@ pm_cmd() { # pm_cmd FLAGS... -- PACKAGES...: install/remove through $PM
 	done
 	shift
 	if ((YES)); then flags+=(--noconfirm); fi
-	if [[ $PM == pacman ]]; then
+	if [[ $PACKAGE_MANAGER == pacman ]]; then
 		run "${SUDO[@]}" pacman "${flags[@]}" "$@"
 	else
-		run "$PM" "${flags[@]}" "$@" # AUR helpers call sudo themselves
+		run "$PACKAGE_MANAGER" "${flags[@]}" "$@" # AUR helpers call sudo themselves
 	fi
 }
 
@@ -761,24 +683,20 @@ for arg in "$@"; do
 	--dry-run | -dry-run) DRY=1 ;;
 	--yes | -yes) YES=1 ;;
 	--no-prune | -no-prune) PRUNE=0 ;;
-	-h | --help | -help | help)
-		usage
-		exit 0
-		;;
-	-*) usage_error "flag provided but not defined: $arg" ;;
+	-*) die "unknown flag $arg (flags: --dry-run, --yes, --no-prune)" ;;
 	*)
-		if [[ -n $HOST ]]; then usage_error "expected one host, got: $HOST $arg"; fi
-		HOST=$arg
+		if [[ -n $HOST ]]; then die "expected one conf name, got: $HOST $arg"; fi
+		HOST=${arg%.conf}
 		;;
 	esac
 done
 if [[ -z $HOST ]]; then
-	usage
-	exit 0
+	conf_names
+	die "expected the name of a conf${REPLY:+ (in $CONFIG_DIR: $REPLY)}"
 fi
-if bad_name "$HOST"; then usage_error "invalid host name \"$HOST\""; fi
+if bad_name "$HOST"; then die "invalid conf name \"$HOST\""; fi
 if ((EUID == 0)) && [[ -n ${SUDO_USER:-} ]]; then
-	die "run tend as your normal user; it calls sudo itself when needed"
+	die "run this as your normal user; it calls sudo itself when needed"
 fi
 
 WORK=$(mktemp -d)
@@ -798,7 +716,7 @@ read_state dirs T_DIRS
 for f in "${T_FILES[@]}"; do
 	if [[ -z ${DEST_SRC[$f]+x} ]] && [[ -e $f || -L $f ]]; then RM_FILES+=("$f"); fi
 done
-# Directories tend created, deepest first, that hold no managed file any more
+# Directories this script created, deepest first, that hold no managed file any more
 # and nothing else either (files about to be deleted do not count).
 if ((${#T_DIRS[@]})); then
 	declare -A going=()
@@ -821,8 +739,8 @@ if ((${#T_DIRS[@]})); then
 	done < <(printf '%s\n' "${T_DIRS[@]}" | awk '{ print length($0) "\t" $0 }' | sort -rn | cut -f2-)
 fi
 
-join_by ", " "${MODULES[@]}"
-printf '%s  ·  host %s (%s)  ·  %s\n\n' "$TEND_DIR" "$HOST" "${REPLY:+modules: }${REPLY:-no modules}" "$PM"
+join_by ", " "${CONFS[@]:0:${#CONFS[@]}-1}" # all but the named conf itself
+printf '%s  ·  %s%s  ·  %s\n\n' "$CONFIG_DIR" "$HOST" "${REPLY:+ (includes: $REPLY)}" "$PACKAGE_MANAGER"
 
 rm_svcs=$((${#RM_SVCS[@]} + ${#RM_USVCS[@]}))
 removals=$((rm_svcs + ${#RM_FILES[@]} + ${#RM_DIRS[@]}))
@@ -929,7 +847,6 @@ for f in "${DESTS[@]}"; do
 	fi
 done
 if ((changed == 0)); then echo "  ${#DESTS[@]} tracked, all up to date"; fi
-for n in "${NOTES[@]}"; do echo "  note: $n"; done
 
 echo "Services"
 for u in "${SVC_ENABLE[@]}"; do svc_change system enable "$u" || FAILED+=("$u"); done

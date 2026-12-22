@@ -1,0 +1,17 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias ca='tend {{host}}'
+alias cs='git add . && git commit -m "updated dotfiles" && git push origin master'
+alias cp='git pull origin master'
+alias ce='zeditor ~/dotfiles'
+
+export PATH="$HOME/.local/bin:$PATH"
+
+PS1='[\u@\h \W]\$ '
