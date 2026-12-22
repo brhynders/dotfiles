@@ -140,35 +140,32 @@ make_block() {
 }
 
 # ------------------------------------------
-# i3bar JSON protocol
+# One round of values, in TEXTS and COLORS
+# ------------------------------------------
+collect() {
+    get_cpu # sets CPU_TEXT; must not run in a subshell, it remembers the last sample
+    TEXTS=("$(get_battery)" "$(get_wifi)" "$(get_ram)" "$CPU_TEXT" "$(get_date)" "$(get_time)")
+    COLORS=("$GREEN" "$BLUE" "$PURPLE" "$YELLOW" "$PINK" "$RED")
+}
+
+CPU_USAGE=0
+
+# ------------------------------------------
+# i3bar JSON protocol (the default, for the sway bar)
 # ------------------------------------------
 echo '{"version":1,"click_events":false}'
 echo '['
 
 first=1
-CPU_USAGE=0
 
 while true; do
+    collect
 
-    # Sample CPU
-    CPU=$(get_cpu)
-
-    # Collect values
-    BATTERY=$(get_battery)
-    WIFI=$(get_wifi)
-    RAM=$(get_ram)
-    DATE=$(get_date)
-    TIME=$(get_time)
-
-    # Build JSON array
-    OUTPUT="[
-        $(make_block "$BATTERY" "$GREEN"),
-        $(make_block "$WIFI" "$BLUE"),
-        $(make_block "$RAM" "$PURPLE"),
-        $(make_block "$CPU" "$YELLOW"),
-        $(make_block "$DATE" "$PINK"),
-        $(make_block "$TIME" "$RED")
-    ]"
+    OUTPUT=""
+    for i in "${!TEXTS[@]}"; do
+        OUTPUT+="${OUTPUT:+,}$(make_block "${TEXTS[i]}" "${COLORS[i]}")"
+    done
+    OUTPUT="[$OUTPUT]"
 
     # First update has no comma
     if (( first )); then

@@ -1,0 +1,94 @@
+/* Same colours as the old sway bar and its status line. */
+
+* {
+    font-family: monospace;
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: #323232;
+    color: #ffffff;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    color: #5c5c5c;
+    background: transparent;
+}
+
+#workspaces button.focused {
+    color: #ffffff;
+    background: #285577;
+}
+
+#workspaces button.urgent {
+    color: #ffffff;
+    background: #900000;
+}
+
+#mode {
+    padding: 0 8px;
+    color: #ffffff;
+    background: #900000;
+}
+
+#window {
+    padding: 0 10px;
+}
+
+#tray,
+#pulseaudio,
+#battery,
+#network,
+#memory,
+#cpu,
+#clock {
+    padding: 0 8px;
+}
+
+#pulseaudio {
+    color: #ffffff;
+}
+
+#pulseaudio.muted {
+    color: #6c7086;
+}
+
+#battery {
+    color: #a6e3a1;
+}
+
+#battery.warning:not(.charging) {
+    color: #f9e2af;
+}
+
+#battery.critical:not(.charging) {
+    color: #f38ba8;
+}
+
+#network {
+    color: #89b4fa;
+}
+
+#network.disconnected {
+    color: #6c7086;
+}
+
+#memory {
+    color: #cba6f7;
+}
+
+#cpu {
+    color: #f9e2af;
+}
+
+#clock.date {
+    color: #f5c2e7;
+}
+
+#clock {
+    color: #f38ba8;
+}
