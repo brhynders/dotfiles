@@ -51,7 +51,7 @@ input type:touchpad {
 # Basics:
 #
     # Launch config with editor
-    bindsym $mod+c exec zeditor ~/dotfiles
+    bindsym $mod+c exec ttt ~/dotfiles
 
     # Start a terminal
     bindsym $mod+Return exec $term

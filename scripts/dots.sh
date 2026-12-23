@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Simple declarative system config for Arch Linux.
 #
-# Run as: <this script> <name> [--dry-run] [--yes] [--no-prune]
+# Run as: <this script> <name> [--dry-run] [--verbose] [--no-prune]
 #
-# Makes this machine match <name>.conf in CONFIG_DIR. A conf lists what the
-# machine should have, in sections; every section is optional, and
-# indentation means nothing:
+# Makes this machine match <name>.conf in CONFIG_DIR, without asking anything
+# and without saying much: only package manager output and failures are
+# shown. --verbose lists every change; --dry-run lists them and makes none.
+#
+# A conf lists what the machine should have, in sections; every section is
+# optional, and indentation means nothing:
 #
 #   [include]               other confs to apply first: this one has the
 #   base  development       last word over what they say
@@ -99,20 +102,19 @@ join_by() {
 SUDO=(sudo) # prefix for commands that need root
 if ((EUID == 0)); then SUDO=(); fi
 
-# run CMD...: echo and run, or only describe it in a dry run.
+# say TEXT...: progress output, only shown with --verbose or --dry-run.
+say() {
+	if ((VERBOSE)); then echo "$@"; fi
+}
+
+# run CMD...: run, or only describe it in a dry run.
 run() {
 	if ((DRY)); then
 		echo "  would run: $*"
 	else
-		echo "  \$ $*"
+		say "  \$ $*"
 		"$@"
 	fi
-}
-
-confirm() {
-	local answer
-	read -r -p "$1 [y/N] " answer || answer=""
-	[[ ${answer,,} == y || ${answer,,} == yes ]]
 }
 
 # ---- reading the config -----------------------------------------------------
@@ -614,7 +616,7 @@ pm_cmd() { # pm_cmd FLAGS... -- PACKAGES...: install/remove through $PACKAGE_MAN
 		shift
 	done
 	shift
-	if ((YES)); then flags+=(--noconfirm); fi
+	flags+=(--noconfirm)
 	if [[ $PACKAGE_MANAGER == pacman ]]; then
 		run "${SUDO[@]}" pacman "${flags[@]}" "$@"
 	else
@@ -627,8 +629,8 @@ exec_prune() {
 		join_by ", " "${PR_BLOCKED[@]}"
 		die "removing packages would also remove protected $REPLY; nothing removed"
 	fi
-	if ((PR_PREVIEW_FAILED && YES)); then
-		die "could not check what the removal would take with it; rerun without --yes to review it in pacman"
+	if ((PR_PREVIEW_FAILED)); then
+		die "could not check what the removal would take with it; nothing removed (remove by hand: ${PR_REMOVE[*]} ${PR_ORPHANS[*]})"
 	fi
 	if ((${#PR_KEEP[@]})); then run "${SUDO[@]}" pacman -D --asdeps "${PR_KEEP[@]}"; fi
 	local -a targets=("${PR_REMOVE[@]}" "${PR_ORPHANS[@]}")
@@ -682,13 +684,14 @@ plan_services() {
 
 # ---- main -------------------------------------------------------------------
 
-DRY=0 YES=0 PRUNE=1 HOST=""
+DRY=0 VERBOSE=0 PRUNE=1 HOST=""
 for arg in "$@"; do
 	case $arg in
-	--dry-run | -dry-run) DRY=1 ;;
-	--yes | -yes) YES=1 ;;
+	--dry-run | -dry-run) DRY=1 VERBOSE=1 ;;
+	--verbose | -verbose | -v) VERBOSE=1 ;;
+	--yes | -yes) ;; # accepted for old aliases: nothing asks any more
 	--no-prune | -no-prune) PRUNE=0 ;;
-	-*) die "unknown flag $arg (flags: --dry-run, --yes, --no-prune)" ;;
+	-*) die "unknown flag $arg (flags: --dry-run, --verbose, --no-prune)" ;;
 	*)
 		if [[ -n $HOST ]]; then die "expected one conf name, got: $HOST $arg"; fi
 		HOST=${arg%.conf}
@@ -745,13 +748,13 @@ if ((${#T_DIRS[@]})); then
 fi
 
 join_by ", " "${CONFS[@]:0:${#CONFS[@]}-1}" # all but the named conf itself
-printf '%s  ·  %s%s  ·  %s\n\n' "$CONFIG_DIR" "$HOST" "${REPLY:+ (includes: $REPLY)}" "$PACKAGE_MANAGER"
+if ((VERBOSE)); then printf '%s  ·  %s%s  ·  %s\n\n' "$CONFIG_DIR" "$HOST" "${REPLY:+ (includes: $REPLY)}" "$PACKAGE_MANAGER"; fi
 
 rm_svcs=$((${#RM_SVCS[@]} + ${#RM_USVCS[@]}))
 removals=$((rm_svcs + ${#RM_FILES[@]} + ${#RM_DIRS[@]}))
 if prune_any; then removals=$((removals + 1)); fi
 
-if ((removals)); then
+if ((removals && VERBOSE)); then
 	if ((PRUNE)); then
 		echo "No longer in the config, will be removed:"
 	else
@@ -763,11 +766,6 @@ if ((removals)); then
 	for d in "${RM_DIRS[@]}"; do echo "  - dir      $d  (empty)"; done
 	print_prune
 	echo
-	# pacman asks for itself; services and files have no other safety net.
-	if ((PRUNE && !DRY && !YES && rm_svcs + ${#RM_FILES[@]} > 0)); then
-		confirm "Disable these services / delete these files?" ||
-			die "aborted, nothing was changed (use --no-prune to apply without removing)"
-	fi
 fi
 
 FAILED=()
@@ -780,14 +778,14 @@ fi
 # A wanted package that is only installed as a dependency would look like an
 # orphan to the cleanup below, so claim it first.
 if ((${#TO_EXPLICIT[@]})); then
-	echo "Marking as explicitly installed"
+	say "Marking as explicitly installed"
 	run "${SUDO[@]}" pacman -D --asexplicit "${TO_EXPLICIT[@]}"
 	if ((PRUNE && !DRY)); then plan_prune; fi
 fi
 
 # Removals first: services before the packages that ship their units.
 if ((PRUNE && removals)); then
-	echo "Removing"
+	say "Removing"
 	LEFT_SVCS=() LEFT_USVCS=() LEFT_FILES=()
 	for u in "${RM_SVCS[@]}"; do
 		svc_change system disable "$u" || {
@@ -805,9 +803,9 @@ if ((PRUNE && removals)); then
 		if ((DRY)); then
 			echo "  would delete: $f"
 		elif delete_path rm "$f"; then
-			echo "  deleted   $f"
+			say "  deleted   $f"
 		else
-			echo "  FAILED    $f"
+			echo "  FAILED    $f" >&2
 			FAILED+=("$f")
 			LEFT_FILES+=("$f")
 		fi
@@ -817,9 +815,9 @@ if ((PRUNE && removals)); then
 			echo "  would remove empty directory: $d"
 		elif delete_path rmdir "$d"; then
 			GONE_DIRS[$d]=1
-			echo "  removed   $d/"
+			say "  removed   $d/"
 		else
-			echo "  FAILED    $d" # not fatal; stays tracked and is retried
+			echo "  FAILED    $d" >&2 # not fatal; stays tracked and is retried
 		fi
 	done
 	if prune_any; then
@@ -828,14 +826,14 @@ if ((PRUNE && removals)); then
 	fi
 fi
 
-echo "Packages"
+say "Packages"
 if ((${#MISSING[@]} == 0)); then
-	echo "  ${#PACKAGES[@]} configured, all installed"
+	say "  ${#PACKAGES[@]} configured, all installed"
 else
 	pm_cmd -S --needed -- "${MISSING[@]}"
 fi
 
-echo "Files"
+say "Files"
 changed=0
 for f in "${DESTS[@]}"; do
 	state=${DEST_STATE[$f]}
@@ -845,19 +843,19 @@ for f in "${DESTS[@]}"; do
 	if ((DRY)); then
 		echo "  would write ($state): $f  ($REPLY)"
 	elif write_file "$f"; then
-		printf '  %-9s %s  (%s)\n' "$state" "$f" "$REPLY"
+		say "  $state  $f  ($REPLY)"
 	else
-		echo "  FAILED    $f"
+		echo "  FAILED    $f" >&2
 		FAILED+=("$f")
 	fi
 done
-if ((changed == 0)); then echo "  ${#DESTS[@]} tracked, all up to date"; fi
+if ((changed == 0)); then say "  ${#DESTS[@]} tracked, all up to date"; fi
 
-echo "Services"
+say "Services"
 for u in "${SVC_ENABLE[@]}"; do svc_change system enable "$u" || FAILED+=("$u"); done
 for u in "${USVC_ENABLE[@]}"; do svc_change user enable "$u" || FAILED+=("$u"); done
 if ((${#SVC_ENABLE[@]} + ${#USVC_ENABLE[@]} == 0)); then
-	echo "  $((${#SERVICES[@]} + ${#USER_SERVICES[@]})) configured, all enabled"
+	say "  $((${#SERVICES[@]} + ${#USER_SERVICES[@]})) configured, all enabled"
 fi
 
 if ((${#FAILED[@]})); then
