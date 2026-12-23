@@ -251,10 +251,12 @@ bar {
 }
 
 # Lock after 5 minutes idle, turn the screen off after 10, lock before sleep
+# The lock screen shows the wallpaper, so a locked laptop does not look off
+set $lock swaylock -f -i ~/.backgrounds/snowy-castle.png -s fill
 exec swayidle -w \
-    timeout 300 'swaylock -f -c 000000' \
+    timeout 300 '$lock' \
     timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    before-sleep 'swaylock -f -c 000000'
+    before-sleep '$lock'
 
 # Password prompts for apps that need admin rights
 exec lxqt-policykit-agent
