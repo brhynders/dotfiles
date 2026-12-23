@@ -5,15 +5,12 @@
 # Use the wallpaper's most dominant colour instead of asking which one.
 source_color_index = 0
 
-# The terminal's six colours. matugen shifts each towards the wallpaper's
-# colour, so they match the rest while red still reads as red.
+# The terminal's red, green and yellow. matugen shifts each a little towards
+# the wallpaper's colour, so they match the rest while red still reads as red.
 [config.custom_colors]
 red = "#ff5555"
 green = "#50fa7b"
 yellow = "#f1fa8c"
-blue = "#6272ff"
-magenta = "#c678dd"
-cyan = "#8be9fd"
 
 [templates.sway]
 input_path = '~/.config/matugen/templates/sway'

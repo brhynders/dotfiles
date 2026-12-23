@@ -62,8 +62,8 @@ input type:touchpad {
     bindsym $mod+e mode "launcher"; exec '$menu; swaymsg mode default'
 
     # While rofi is open none of the other keys here are bound, so rofi gets
-    # them: $mod+a and $mod+d go to the tab on the left and right (set in
-    # config/rofi.rasi).
+    # them: $mod+a and $mod+d go to the tab on the left and right, $mod+w
+    # and $mod+s up and down the list (set in config/rofi.rasi).
     mode "launcher" {
         bindsym $mod+e exec pkill -x rofi
     }
