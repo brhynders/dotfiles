@@ -1,0 +1,73 @@
+configuration {
+    sidebar-mode: true;
+    show-icons: true;
+    terminal: "foot";
+    display-drun: "Apps";
+    display-power: "Power";
+    /* $mod+a and $mod+d, as for moving between windows in sway */
+    kb-mode-previous: "Alt+a,Shift+Left,Control+ISO_Left_Tab";
+    kb-mode-next: "Alt+d,Shift+Right,Control+Tab";
+}
+
+/* Start from nothing instead of on top of rofi's built-in (light) theme. */
+@theme "/dev/null"
+
+* {
+    bg: #1e1e2edd;
+    fg: #cdd6f4;
+    dim: #7f849c;
+    selection: #585b70;
+    accent: #89dceb;
+
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 600px;
+    background-color: @bg;
+    border: 1px;
+    border-color: @accent;
+}
+
+mainbox {
+    children: [ mode-switcher, inputbar, listview ];
+    padding: 8px;
+    spacing: 8px;
+}
+
+/* the tabs */
+button {
+    padding: 4px;
+    text-color: @dim;
+}
+
+button selected {
+    background-color: @selection;
+    text-color: @fg;
+}
+
+inputbar {
+    children: [ entry ];
+    padding: 4px 8px;
+    border: 0 0 1px 0;
+    border-color: @selection;
+}
+
+listview {
+    lines: 10;
+    scrollbar: false;
+}
+
+element {
+    padding: 4px 8px;
+    spacing: 8px;
+}
+
+element selected {
+    background-color: @selection;
+}
+
+element-icon {
+    size: 1em;
+}

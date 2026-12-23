@@ -5,7 +5,7 @@ set $left a
 #set $up k
 set $right d
 set $term foot
-set $menu fuzzel
+set $menu rofi -show drun -modes drun,power:$HOME/.local/bin/powermenu
 
 # Window Borders
 default_border pixel 1
@@ -47,8 +47,16 @@ input type:touchpad {
     # Kill focused window
     bindsym $mod+q kill
 
-    # Start your launcher
-    bindsym $mod+e exec $menu
+    # Start your launcher: rofi, with a tab each for apps and
+    # power. Sway is in the "launcher" mode below until rofi closes.
+    bindsym $mod+e mode "launcher"; exec '$menu; swaymsg mode default'
+
+    # While rofi is open none of the other keys here are bound, so rofi gets
+    # them: $mod+a and $mod+d go to the tab on the left and right (set in
+    # config/rofi.rasi).
+    mode "launcher" {
+        bindsym $mod+e exec pkill -x rofi
+    }
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
