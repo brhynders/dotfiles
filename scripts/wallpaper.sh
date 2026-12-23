@@ -18,7 +18,6 @@ LOCK_TEXT='Screen is locked'
 
 if [[ -n ${ROFI_RETV:-} && -z ${1:-} ]]; then
 	printf '\0no-custom\x1ftrue\n'
-	printf '\0theme\x1felement-icon { size: 4em; }\n' # thumbnails, not icons
 	for img in "$DIR"/*; do
 		printf '%s\0icon\x1f%s\n' "${img##*/}" "$img"
 	done
