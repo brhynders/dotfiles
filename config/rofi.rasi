@@ -16,7 +16,8 @@ configuration {
 /* Start from nothing instead of on top of rofi's built-in (light) theme. */
 @theme "/dev/null"
 
-/* bg, fg, dim, selection and accent: generated from the wallpaper by matugen */
+/* The colours used below (bg, fg, dim, field, selection, on-selection, accent,
+   on-accent) are generated from the wallpaper by matugen. */
 @import "~/.config/rofi/colors.rasi"
 
 * {
@@ -27,7 +28,7 @@ configuration {
 window {
     width: 600px;
     background-color: @bg;
-    border: 1px;
+    border: 2px;
     border-color: @accent;
 }
 
@@ -44,15 +45,14 @@ button {
 }
 
 button selected {
-    background-color: @selection;
-    text-color: @fg;
+    background-color: @accent;
+    text-color: @on-accent;
 }
 
 inputbar {
     children: [ entry ];
-    padding: 4px 8px;
-    border: 0 0 1px 0;
-    border-color: @selection;
+    padding: 6px 8px;
+    background-color: @field;
 }
 
 listview {
@@ -67,6 +67,13 @@ element {
 
 element selected {
     background-color: @selection;
+    text-color: @on-selection;
+}
+
+/* take the row's colours, so a selected row's text changes with it */
+element-text, element-icon {
+    background-color: inherit;
+    text-color: inherit;
 }
 
 element-icon {

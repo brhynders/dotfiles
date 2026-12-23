@@ -1,22 +1,31 @@
-# Prompt: directory, git, then whatever language the folder uses, on one line.
-# Colours are the terminal's own. Anything not set here keeps starship's default.
+# Prompt: the directory and the git branch as rounded "pills", then git
+# status, how long the last command took, and the prompt character. One line.
+#
+# Colours are the terminal's own (blue, purple, ...), which matugen generates
+# from the wallpaper. \ue0b6 and \ue0b4 are the round left and right ends of
+# a pill, from the Nerd Font symbols.
 
 add_newline = false
-
-[character]
-success_symbol = "[>](bold cyan)"
-error_symbol = "[>](bold red)"
+format = "$directory$git_branch$git_status$cmd_duration$character"
 
 [directory]
-style = "bold blue"
+format = "[\ue0b6](fg:blue)[$path$read_only](bg:blue fg:black)[\ue0b4](fg:blue) "
 truncation_length = 3
+read_only = " \uf023" # a padlock
 
 [git_branch]
-style = "purple"
+format = "[\ue0b6](fg:purple)[$symbol$branch](bg:purple fg:black)[\ue0b4](fg:purple) "
+symbol = "\ue0a0 " # the branch mark
 
 [git_status]
+format = "([$all_status$ahead_behind]($style) )"
 style = "yellow"
 
 [cmd_duration]
 min_time = 2000
+format = "[$duration]($style) "
 style = "bright-black"
+
+[character]
+success_symbol = "[\u276f](bold cyan)"
+error_symbol = "[\u276f](bold red)"
