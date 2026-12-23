@@ -11,6 +11,8 @@ set $menu rofi -show drun -modes drun,power:$HOME/.local/bin/powermenu,wallpaper
 default_border pixel 1
 default_floating_border pixel 1
 smart_borders on
+# Space between windows, and between windows and the screen edge
+gaps inner 6
 
 # Colours: $bg, $accent and the rest are generated from the wallpaper by matugen.
 # The wallpaper script does that; the first login has to run it to have any.
