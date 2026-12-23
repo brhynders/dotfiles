@@ -1,70 +1,38 @@
-# Default config for sway
-#
-# Copy this to ~/.config/sway/config and edit it to your liking.
-#
-# Read `man 5 sway` for a complete reference.
-
-### Variables
-#
-# Logo key. Use Mod1 for Alt.
+# Variables
 set $mod Mod1
-# Home row direction keys, like vim
 set $left a
-set $down s
-set $up w
+#set $down j
+#set $up k
 set $right d
-# Your preferred terminal emulator
 set $term foot
-# Your preferred application launcher
 set $menu fuzzel
 
+# Window Borders
 default_border pixel 1
 default_floating_border pixel 1
 smart_borders on
 
-### Output configuration
-#
-# Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
+# Output configuration
 output * bg ~/.backgrounds/snowy-castle.png fill
 output * scale {{wl_scale_factor}}
-#
-# Example configuration:
-#
-#   output HDMI-A-1 resolution 1920x1080 position 1920,0
-#
+# output HDMI-A-1 resolution 1920x1080 position 1920,0
 # You can get the names of your outputs by running: swaymsg -t get_outputs
 
-### Idle configuration
-#
-# Example configuration:
-#
-# exec swayidle -w \
-#          timeout 300 'swaylock -f -c 000000' \
-#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-#          before-sleep 'swaylock -f -c 000000'
-#
-# This will lock your screen after 300 seconds of inactivity, then turn off
-# your displays after another 300 seconds, and turn your screens back on when
-# resumed. It will also lock your screen before your computer goes to sleep.
+# Idle configuration
+set $lock swaylock -f -i ~/.backgrounds/snowy-castle.png -s fill
+exec swayidle -w \
+    timeout 300 '$lock' \
+    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep '$lock'
 
-### Input configuration
-#
-# Example configuration:
-#
-   input type:touchpad {
-       dwt enabled
-       tap enabled
-       natural_scroll enabled
-       middle_emulation enabled
-       scroll_factor {{wl_scroll_factor}}
-   }
-#
-#   input type:keyboard {
-#       xkb_layout "eu"
-#   }
-#
-# You can also configure each device individually.
-# Read `man 5 sway-input` for more information about this section.
+# Input configuration
+input type:touchpad {
+    dwt enabled
+    tap enabled
+    natural_scroll enabled
+    middle_emulation enabled
+    scroll_factor {{wl_scroll_factor}}
+}
 
 ### Key bindings
 #
@@ -93,30 +61,30 @@ output * scale {{wl_scale_factor}}
     bindsym $mod+Shift+r reload
 
     # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+x exec 'swaymsg exit'
+    bindsym $mod+z exec 'swaymsg exit'
 #
 # Moving around:
 #
     # Move your focus around
     bindsym $mod+$left focus left
-    bindsym $mod+$down focus down
-    bindsym $mod+$up focus up
+    #bindsym $mod+$down focus down
+    #bindsym $mod+$up focus up
     bindsym $mod+$right focus right
     # Or use $mod+[up|down|left|right]
     bindsym $mod+Left focus left
-    bindsym $mod+Down focus down
-    bindsym $mod+Up focus up
+    #bindsym $mod+Down focus down
+    #bindsym $mod+Up focus up
     bindsym $mod+Right focus right
 
     # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+$left move left
-    bindsym $mod+Shift+$down move down
-    bindsym $mod+Shift+$up move up
+    #bindsym $mod+Shift+$down move down
+    #bindsym $mod+Shift+$up move up
     bindsym $mod+Shift+$right move right
     # Ditto, with arrow keys
     bindsym $mod+Shift+Left move left
-    bindsym $mod+Shift+Down move down
-    bindsym $mod+Shift+Up move up
+    #bindsym $mod+Shift+Down move down
+    #bindsym $mod+Shift+Up move up
     bindsym $mod+Shift+Right move right
 #
 # Workspaces:
@@ -151,13 +119,13 @@ output * scale {{wl_scale_factor}}
     # You can "split" the current object of your focus with
     # $mod+b or $mod+v, for horizontal and vertical splits
     # respectively.
-    bindsym $mod+h splith
-    bindsym $mod+v splitv
+    #bindsym $mod+h splith
+    #bindsym $mod+v splitv
 
     # Switch the current container between different layout styles
     #bindsym $mod+s layout stacking
-    #bindsym $mod+w layout tabbed
-    #bindsym $mod+e layout toggle split
+    # Toggle between tabbed and side-by-side tiling
+    bindsym $mod+s layout toggle tabbed splith
 
     # Make the current focus fullscreen
     bindsym $mod+f fullscreen
@@ -166,7 +134,7 @@ output * scale {{wl_scale_factor}}
     bindsym $mod+space floating toggle
 
     # Swap focus between the tiling area and the floating area
-    #bindsym $mod+space focus mode_toggle
+    bindsym $mod+w focus mode_toggle
 
     # Move focus to the parent container
     #bindsym $mod+a focus parent
@@ -177,11 +145,11 @@ output * scale {{wl_scale_factor}}
     # You can send windows there and get them back later.
 
     # Move the currently focused window to the scratchpad
-    bindsym $mod+Shift+minus move scratchpad
+    bindsym $mod+x move scratchpad
 
     # Show the next scratchpad window or hide the focused scratchpad window.
     # If there are multiple scratchpad windows, this command cycles through them.
-    bindsym $mod+minus scratchpad show
+    bindsym $mod+Alt+Tab scratchpad show
 #
 # Resizing containers:
 #
@@ -190,10 +158,10 @@ mode "resize" {
     # right will grow the containers width
     # up will shrink the containers height
     # down will grow the containers height
-    bindsym $left resize shrink width 10px
-    bindsym $down resize grow height 10px
-    bindsym $up resize shrink height 10px
-    bindsym $right resize grow width 10px
+    #bindsym $left resize shrink width 10px
+    bindsym w resize grow height 10px
+    bindsym s resize shrink height 10px
+    #bindsym $right resize grow width 10px
 
     # Ditto, with arrow keys
     bindsym Left resize shrink width 10px
@@ -204,6 +172,7 @@ mode "resize" {
     # Return to default mode
     bindsym Return mode "default"
     bindsym Escape mode "default"
+    bindsym d mode "default"
 }
 bindsym $mod+r mode "resize"
 #
@@ -249,14 +218,6 @@ bar {
         inactive_workspace #323232 #323232 #5c5c5c
     }
 }
-
-# Lock after 5 minutes idle, turn the screen off after 10, lock before sleep
-# The lock screen shows the wallpaper, so a locked laptop does not look off
-set $lock swaylock -f -i ~/.backgrounds/snowy-castle.png -s fill
-exec swayidle -w \
-    timeout 300 '$lock' \
-    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    before-sleep '$lock'
 
 # Password prompts for apps that need admin rights
 exec lxqt-policykit-agent
