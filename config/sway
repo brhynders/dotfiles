@@ -228,7 +228,6 @@ bar {
     status_command ~/.local/bin/statusline
     colors {
         statusline #ffffff
-	    separator_symbol " | "
         background #323232
         inactive_workspace #323232 #323232 #5c5c5c
     }
