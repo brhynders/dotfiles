@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # ==========================================
@@ -13,11 +12,16 @@ YELLOW="#f9e2af"
 PINK="#f5c2e7"
 RED="#f38ba8"
 TEAL="#94e2d5"
+PEACH="#fab387"
 WHITE="#ffffff"
 GRAY="#6c7086"
 
 # Update interval
 INTERVAL=2
+
+# Where the script records its process id, so a key binding can ask for an
+# immediate refresh with: pkill -USR1 -F <this file>
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/statusline.pid"
 
 # ------------------------------------------
 # JSON escaping
@@ -70,6 +74,29 @@ get_volume() {
     else
         awk '{ printf "VOL %.0f%%\n", $2 * 100 }' <<<"$out"
     fi
+}
+
+# ------------------------------------------
+# Brightness (first backlight)
+# ------------------------------------------
+get_brightness() {
+    local dev
+    local cur
+    local max
+
+    for dev in /sys/class/backlight/*; do
+        [[ -r "$dev/brightness" && -r "$dev/max_brightness" ]] || continue
+
+        cur=$(<"$dev/brightness")
+        max=$(<"$dev/max_brightness")
+        (( max > 0 )) || continue
+
+        # Rounded to the nearest percent
+        echo "BRT $(( (cur * 100 + max / 2) / max ))%"
+        return
+    done
+
+    echo "BRT N/A"
 }
 
 # ------------------------------------------
@@ -162,11 +189,15 @@ make_block() {
 # ------------------------------------------
 collect() {
     get_cpu # sets CPU_TEXT; must not run in a subshell, it remembers the last sample
-    TEXTS=("$(get_battery)" "$(get_volume)" "$(get_wifi)" "$(get_ram)" "$CPU_TEXT" "$(get_date)" "$(get_time)")
-    COLORS=("$GREEN" "$TEAL" "$BLUE" "$PURPLE" "$YELLOW" "$PINK" "$RED")
+    TEXTS=("$(get_battery)" "$(get_volume)" "$(get_brightness)" "$(get_wifi)" "$(get_ram)" "$CPU_TEXT" "$(get_date)" "$(get_time)")
+    COLORS=("$GREEN" "$TEAL" "$PEACH" "$BLUE" "$PURPLE" "$YELLOW" "$PINK" "$RED")
 }
 
 CPU_USAGE=0
+
+# SIGUSR1 cuts the wait below short, so the bar redraws straight away
+trap : USR1
+echo "$$" >"$PIDFILE"
 
 # ------------------------------------------
 # i3bar JSON protocol
@@ -193,5 +224,8 @@ while true; do
         printf ',%s\n' "$OUTPUT"
     fi
 
-    sleep "$INTERVAL"
+    # A signal cannot interrupt a foreground sleep, but it can interrupt wait
+    sleep "$INTERVAL" &
+    wait "$!"
+    kill "$!" 2>/dev/null
 done
