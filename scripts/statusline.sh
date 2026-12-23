@@ -12,6 +12,7 @@ PURPLE="#cba6f7"
 YELLOW="#f9e2af"
 PINK="#f5c2e7"
 RED="#f38ba8"
+TEAL="#94e2d5"
 WHITE="#ffffff"
 GRAY="#6c7086"
 
@@ -52,6 +53,23 @@ get_battery() {
     done
 
     echo "BAT N/A"
+}
+
+# ------------------------------------------
+# Volume (default output)
+# ------------------------------------------
+get_volume() {
+    # wpctl prints "Volume: 0.55", with " [MUTED]" after it when muted
+    local out
+    out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+
+    if [[ -z "$out" ]]; then
+        echo "VOL N/A"
+    elif [[ "$out" == *MUTED* ]]; then
+        echo "VOL MUTE"
+    else
+        awk '{ printf "VOL %.0f%%\n", $2 * 100 }' <<<"$out"
+    fi
 }
 
 # ------------------------------------------
@@ -144,14 +162,14 @@ make_block() {
 # ------------------------------------------
 collect() {
     get_cpu # sets CPU_TEXT; must not run in a subshell, it remembers the last sample
-    TEXTS=("$(get_battery)" "$(get_wifi)" "$(get_ram)" "$CPU_TEXT" "$(get_date)" "$(get_time)")
-    COLORS=("$GREEN" "$BLUE" "$PURPLE" "$YELLOW" "$PINK" "$RED")
+    TEXTS=("$(get_battery)" "$(get_volume)" "$(get_wifi)" "$(get_ram)" "$CPU_TEXT" "$(get_date)" "$(get_time)")
+    COLORS=("$GREEN" "$TEAL" "$BLUE" "$PURPLE" "$YELLOW" "$PINK" "$RED")
 }
 
 CPU_USAGE=0
 
 # ------------------------------------------
-# i3bar JSON protocol (the default, for the sway bar)
+# i3bar JSON protocol
 # ------------------------------------------
 echo '{"version":1,"click_events":false}'
 echo '['
