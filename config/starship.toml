@@ -1,11 +1,12 @@
 # Prompt: the directory and the git branch as rounded "pills", then git
-# status, how long the last command took, and the prompt character. One line.
+# status, how long the last command took, and the prompt character. One line,
+# with an empty line above it to set it apart from the last output.
 #
 # Colours are the terminal's own (blue, purple, ...), which matugen generates
 # from the wallpaper. \ue0b6 and \ue0b4 are the round left and right ends of
 # a pill, from the Nerd Font symbols.
 
-add_newline = false
+add_newline = true
 format = "$directory$git_branch$git_status$cmd_duration$character"
 
 [directory]
