@@ -35,3 +35,5 @@ prompt() {
 	PROMPT_SEEN=1 # no empty line above the very first prompt
 }
 PROMPT_COMMAND=prompt
+# An emptied screen needs no empty line above its first prompt either.
+clear() { command clear "$@" && PROMPT_SEEN=; }
