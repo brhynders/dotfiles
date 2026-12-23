@@ -4,21 +4,27 @@
 # Run as: <this script> <name> [--dry-run] [--yes] [--no-prune]
 #
 # Makes this machine match <name>.conf in CONFIG_DIR. A conf lists what the
-# machine should have, in sections; every section is optional:
+# machine should have, in sections; every section is optional, and
+# indentation means nothing:
 #
-#   include                 other confs to apply first: this one has the
-#     base  development     last word over what they say
-#   packages
-#     git  neovim
-#   services
-#     sshd
-#   user_services
-#     syncthing
-#   files                   source (relative to CONFIG_DIR) and destination
-#     config/bashrc -> ~/.bashrc              -> copies the file or folder
-#     config/sway   => ~/.config/sway/config  => also replaces {{variables}}
-#   variables
-#     font_size = 14
+#   [include]               other confs to apply first: this one has the
+#   base  development       last word over what they say
+#
+#   [packages]
+#   git  neovim
+#
+#   [services]
+#   sshd
+#
+#   [user_services]
+#   syncthing
+#
+#   [files]                 source (relative to CONFIG_DIR) and destination
+#   config/bashrc -> ~/.bashrc              -> copies the file or folder
+#   config/sway   => ~/.config/sway/config  => also replaces {{variables}}
+#
+#   [variables]
+#   font_size = 14
 #
 # {{hostname}} (the name given on the command line), {{user}} and {{home}}
 # are built in. Whatever an earlier run applied that is no longer in the
@@ -123,16 +129,15 @@ parse_conf() {
 		trim "$line"
 		body=$REPLY
 		if [[ -z $body || $body == '#'* ]]; then continue; fi
-		if [[ $line != [[:space:]]* ]]; then
-			section=${body%%[[:space:]]*}
-			trim "${body#"$section"}"
-			body=$REPLY
+		if [[ $body =~ ^\[([^]]*)\]([[:space:]]*#.*)?$ ]]; then
+			trim "${BASH_REMATCH[1]}"
+			section=$REPLY
 			if [[ " $allowed " != *" $section "* ]]; then
 				die "$path:$n: unknown section \"$section\" (sections: ${allowed// /, })"
 			fi
-			if [[ -z $body ]]; then continue; fi
+			continue
 		elif [[ -z $section ]]; then
-			die "$path:$n: indented line before any section"
+			die "$path:$n: expected a [section] first (sections: ${allowed// /, })"
 		fi
 		case $section in
 		variables) # no inline comments: values such as #1e1e2e are common
