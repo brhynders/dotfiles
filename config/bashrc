@@ -7,7 +7,7 @@
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
-alias ca='dots {{host}}'
+alias ca='dots {{host}} --yes && wallpaper'
 alias cs='git add . && (git diff --cached --quiet || git commit -m "updated dotfiles") && git push origin master'
 alias cp='git pull origin master'
 alias ce='zeditor ~/dotfiles'
@@ -15,3 +15,5 @@ alias ce='zeditor ~/dotfiles'
 export PATH="$HOME/.local/bin:$PATH"
 
 PS1='[\u@\h \W]\$ '
+# starship replaces the prompt above when it is installed
+command -v starship >/dev/null && eval "$(starship init bash)"

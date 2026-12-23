@@ -4,6 +4,7 @@ configuration {
     terminal: "foot";
     display-drun: "Apps";
     display-power: "Power";
+    display-wallpaper: "Wallpaper";
     /* $mod+a and $mod+d, as for moving between windows in sway */
     kb-mode-previous: "Alt+a,Shift+Left,Control+ISO_Left_Tab";
     kb-mode-next: "Alt+d,Shift+Right,Control+Tab";
@@ -12,13 +13,10 @@ configuration {
 /* Start from nothing instead of on top of rofi's built-in (light) theme. */
 @theme "/dev/null"
 
-* {
-    bg: #1e1e2edd;
-    fg: #cdd6f4;
-    dim: #7f849c;
-    selection: #585b70;
-    accent: #89dceb;
+/* bg, fg, dim, selection and accent: generated from the wallpaper by matugen */
+@import "~/.config/rofi/colors.rasi"
 
+* {
     background-color: transparent;
     text-color: @fg;
 }

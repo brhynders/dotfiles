@@ -1,0 +1,18 @@
+# matugen picks a palette from the wallpaper and fills in the templates below.
+# Run by the wallpaper script: matugen image <wallpaper>
+
+[config]
+# Use the wallpaper's most dominant colour instead of asking which one.
+source_color_index = 0
+
+[templates.sway]
+input_path = '~/.config/matugen/templates/sway'
+output_path = '~/.config/sway/colors'
+
+[templates.rofi]
+input_path = '~/.config/matugen/templates/rofi.rasi'
+output_path = '~/.config/rofi/colors.rasi'
+
+[templates.foot]
+input_path = '~/.config/matugen/templates/foot.ini'
+output_path = '~/.config/foot/colors.ini'

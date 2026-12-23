@@ -1,0 +1,22 @@
+# Prompt: directory, git, then whatever language the folder uses, on one line.
+# Colours are the terminal's own. Anything not set here keeps starship's default.
+
+add_newline = false
+
+[character]
+success_symbol = "[>](bold cyan)"
+error_symbol = "[>](bold red)"
+
+[directory]
+style = "bold blue"
+truncation_length = 3
+
+[git_branch]
+style = "purple"
+
+[git_status]
+style = "yellow"
+
+[cmd_duration]
+min_time = 2000
+style = "bright-black"

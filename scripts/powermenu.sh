@@ -15,7 +15,7 @@ fi
 exec >/dev/null 2>&1
 
 case $1 in
-	Lock) swaylock -f -i ~/.backgrounds/snowy-castle.png -s fill ;;
+	Lock) swaylock -f -i ~/.local/state/lockscreen -s fill ;;
 	Suspend) systemctl suspend ;;
 	'Log out') swaymsg exit ;;
 	Reboot) systemctl reboot ;;
