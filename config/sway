@@ -133,8 +133,8 @@ input type:touchpad {
 # Layout
 bindsym $mod+x layout toggle tabbed splith
 bindsym $mod+f fullscreen
-bindsym $mod+s resize shrink width 10px
-bindsym $mod+w resize grow width 10px
+bindsym $mod+s resize shrink width 25px
+bindsym $mod+w resize grow width 25px
 
 
 # Utilities:
