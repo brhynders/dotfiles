@@ -5,7 +5,7 @@ set $left a
 #set $up k
 set $right d
 set $term foot
-set $menu rofi -show drun -modes drun,power:$HOME/.local/bin/powermenu,wallpaper:$HOME/.local/bin/wallpaper
+set $menu rofi -show drun -modes drun,projects:$HOME/.local/bin/projects,power:$HOME/.local/bin/powermenu,wallpaper:$HOME/.local/bin/wallpaper
 
 # Window Borders
 default_border pixel 1

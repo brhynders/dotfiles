@@ -3,8 +3,14 @@ configuration {
     show-icons: true;
     terminal: "foot";
     display-drun: "Apps";
+    display-projects: "Projects";
     display-power: "Power";
     display-wallpaper: "Wallpaper";
+    /* Typed letters only have to appear in order ("dtf" finds "dotfiles"),
+       best match first. */
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
     /* $mod+a and $mod+d for tabs, as for moving between windows in sway;
        $mod+w and $mod+s for up and down the list */
     kb-mode-previous: "Alt+a,Shift+Left,Control+ISO_Left_Tab";
