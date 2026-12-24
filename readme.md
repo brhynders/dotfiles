@@ -1,2 +1,1 @@
-- Add explicit packages for everything a desktop encironment needs
 - simplify sway config (remove all other crap and organize with simple comments)
