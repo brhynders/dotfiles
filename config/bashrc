@@ -7,10 +7,11 @@
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
+alias ff='fastfetch'
 alias ca='dots {{host}} && wallpaper'
 alias cs='git add . && (git diff --cached --quiet || git commit -m "updated dotfiles") && git push origin master'
 alias cp='cd ~/dotfiles && git pull origin master && ca'
-alias ce='zeditor ~/dotfiles'
+
 
 export PATH="$HOME/.local/bin:$PATH"
 
