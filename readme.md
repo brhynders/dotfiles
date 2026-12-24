@@ -1,9 +1,8 @@
 - packages (switch to yay package manager)
     - Zed, ttt, luciole, yazi
     - file extracters, media viewers
+    - keyring
     - metrolist
     - libre office
-- config mime types
-    - xdg-utils
 - Add explicit packages for everything a desktop encironment needs
 - simplify sway config (remove all other crap and organize with simple comments)

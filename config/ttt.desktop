@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TTT
+GenericName=Text Editor
+Comment=Edit text and code in the terminal
+# ttt runs in a terminal, so it gets its own foot window. Not Terminal=true:
+# what opens the file would have to know which terminal to start.
+Exec=foot ttt %F
+Icon=text-editor
+Categories=Development;TextEditor;
+MimeType=text/plain;

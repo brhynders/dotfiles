@@ -47,8 +47,9 @@ CONFIG_DIR=$HOME/dotfiles
 STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles
 
 # What installs and removes packages: pacman, or an AUR helper that takes the
-# same flags (paru, yay).
-PACKAGE_MANAGER=pacman
+# same flags (paru, yay). With a helper, [packages] can name AUR packages too.
+# The helper has to be installed already; it is never removed here.
+PACKAGE_MANAGER=yay
 
 # Never removed, whether dropped from the config or dragged along by a removal.
 PROTECTED=(base filesystem glibc bash coreutils util-linux shadow pam sudo
@@ -483,6 +484,8 @@ plan_prune() {
 	PR_PREVIEW_FAILED=0
 	for p in "${PACKAGES[@]}"; do want[$p]=1; done
 	for p in "${PROTECTED[@]}" "$PACKAGE_MANAGER"; do prot[$p]=1; done
+	# The helper's package can be named differently (yay-bin, paru-git).
+	if p=$(pacman -Qqo "$(command -v "$PACKAGE_MANAGER")" 2>/dev/null); then prot[$p]=1; fi
 	for p in "${RM_PKGS[@]}"; do
 		if [[ -n ${prot[$p]+x} ]]; then PR_PROTECTED+=("$p"); else drop+=("$p"); fi
 	done
@@ -539,7 +542,8 @@ plan_prune() {
 	if ((${#targets[@]} == 0)); then return 0; fi
 
 	# Ask pacman for the complete transaction, cascaded dependencies included.
-	if ! full=$(pacman -Rns --print --print-format %n "${targets[@]}" 2>/dev/null); then
+	# Without the n of the real removal: pacman refuses it together with --print.
+	if ! full=$(pacman -Rs --print --print-format %n "${targets[@]}" 2>/dev/null); then
 		PR_PREVIEW_FAILED=1
 		return 0
 	fi

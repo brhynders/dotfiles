@@ -1,0 +1,130 @@
+# Which application opens what: read by file managers, xdg-open and anything
+# else that opens a file or a link. A type that is not listed goes to whatever
+# installed application says it handles it.
+[Default Applications]
+
+# Text and code: ttt, the editor (config/ttt.desktop)
+text/plain=ttt.desktop;
+text/markdown=ttt.desktop;
+text/x-log=ttt.desktop;
+text/csv=ttt.desktop;
+text/x-diff=ttt.desktop;
+text/x-patch=ttt.desktop;
+application/x-zerosize=ttt.desktop;
+application/x-shellscript=ttt.desktop;
+text/x-shellscript=ttt.desktop;
+application/json=ttt.desktop;
+application/yaml=ttt.desktop;
+application/x-yaml=ttt.desktop;
+text/x-yaml=ttt.desktop;
+application/toml=ttt.desktop;
+text/x-toml=ttt.desktop;
+application/xml=ttt.desktop;
+text/xml=ttt.desktop;
+text/css=ttt.desktop;
+text/javascript=ttt.desktop;
+application/javascript=ttt.desktop;
+text/x-typescript=ttt.desktop;
+text/x-python=ttt.desktop;
+application/x-ruby=ttt.desktop;
+text/x-ruby=ttt.desktop;
+text/x-elixir=ttt.desktop;
+text/x-lua=ttt.desktop;
+text/x-rust=ttt.desktop;
+text/x-go=ttt.desktop;
+text/x-java=ttt.desktop;
+text/x-csrc=ttt.desktop;
+text/x-chdr=ttt.desktop;
+text/x-c++src=ttt.desktop;
+text/x-c++hdr=ttt.desktop;
+text/x-makefile=ttt.desktop;
+text/x-cmake=ttt.desktop;
+application/sql=ttt.desktop;
+text/x-sql=ttt.desktop;
+application/x-desktop=ttt.desktop;
+text/x-ini=ttt.desktop;
+text/rust=ttt.desktop;
+text/x-kotlin=ttt.desktop;
+text/x-nix=ttt.desktop;
+text/x-dockerfile=ttt.desktop;
+text/x-readme=ttt.desktop;
+# .ts and .tsx: TypeScript, though the system takes them for other things
+text/vnd.trolltech.linguist=ttt.desktop;
+application/x-tiled-tsx=ttt.desktop;
+
+# Folders and archives: luciole, which opens archives like folders
+inode/directory=dev.noctalia.luciole.desktop;
+application/zip=dev.noctalia.luciole.desktop;
+application/x-tar=dev.noctalia.luciole.desktop;
+application/x-7z-compressed=dev.noctalia.luciole.desktop;
+application/vnd.rar=dev.noctalia.luciole.desktop;
+application/x-rar=dev.noctalia.luciole.desktop;
+application/x-compressed-tar=dev.noctalia.luciole.desktop;
+application/x-bzip2-compressed-tar=dev.noctalia.luciole.desktop;
+application/x-xz-compressed-tar=dev.noctalia.luciole.desktop;
+application/x-zstd-compressed-tar=dev.noctalia.luciole.desktop;
+application/gzip=dev.noctalia.luciole.desktop;
+application/x-bzip2=dev.noctalia.luciole.desktop;
+application/x-xz=dev.noctalia.luciole.desktop;
+application/zstd=dev.noctalia.luciole.desktop;
+
+# Web pages, links and PDFs: firefox
+text/html=firefox.desktop;
+application/xhtml+xml=firefox.desktop;
+x-scheme-handler/http=firefox.desktop;
+x-scheme-handler/https=firefox.desktop;
+application/pdf=firefox.desktop;
+
+# Images: imv, on the whole folder so the arrow keys go through it
+image/png=imv-dir.desktop;imv.desktop;
+image/jpeg=imv-dir.desktop;imv.desktop;
+image/gif=imv-dir.desktop;imv.desktop;
+image/webp=imv-dir.desktop;imv.desktop;
+image/avif=imv-dir.desktop;imv.desktop;
+image/bmp=imv-dir.desktop;imv.desktop;
+image/tiff=imv-dir.desktop;imv.desktop;
+image/svg+xml=imv-dir.desktop;imv.desktop;
+image/heif=imv-dir.desktop;imv.desktop;
+image/x-icon=imv-dir.desktop;imv.desktop;
+
+# Video and music: mpv
+video/mp4=mpv.desktop;
+video/x-matroska=mpv.desktop;
+video/webm=mpv.desktop;
+video/quicktime=mpv.desktop;
+video/x-msvideo=mpv.desktop;
+video/mpeg=mpv.desktop;
+video/ogg=mpv.desktop;
+video/x-flv=mpv.desktop;
+video/x-ms-wmv=mpv.desktop;
+video/mp2t=mpv.desktop;
+video/3gpp=mpv.desktop;
+audio/mpeg=mpv.desktop;
+audio/flac=mpv.desktop;
+audio/x-flac=mpv.desktop;
+audio/ogg=mpv.desktop;
+audio/x-vorbis+ogg=mpv.desktop;
+audio/opus=mpv.desktop;
+audio/x-opus+ogg=mpv.desktop;
+audio/mp4=mpv.desktop;
+audio/aac=mpv.desktop;
+audio/x-wav=mpv.desktop;
+audio/wav=mpv.desktop;
+audio/x-ms-wma=mpv.desktop;
+audio/webm=mpv.desktop;
+audio/x-mpegurl=mpv.desktop;
+
+# Documents, spreadsheets and slides: onlyoffice
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=onlyoffice-desktopeditors.desktop;
+application/msword=onlyoffice-desktopeditors.desktop;
+application/vnd.oasis.opendocument.text=onlyoffice-desktopeditors.desktop;
+application/rtf=onlyoffice-desktopeditors.desktop;
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=onlyoffice-desktopeditors.desktop;
+application/vnd.ms-excel=onlyoffice-desktopeditors.desktop;
+application/vnd.oasis.opendocument.spreadsheet=onlyoffice-desktopeditors.desktop;
+application/vnd.openxmlformats-officedocument.presentationml.presentation=onlyoffice-desktopeditors.desktop;
+application/vnd.ms-powerpoint=onlyoffice-desktopeditors.desktop;
+application/vnd.oasis.opendocument.presentation=onlyoffice-desktopeditors.desktop;
+
+# Links that open Claude Code, which adds this line itself
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop;
