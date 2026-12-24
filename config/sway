@@ -189,4 +189,10 @@ exec_always {
 # Password prompts for apps that need admin rights
 exec lxqt-policykit-agent
 
+# Mount usb drives and sd cards when they are plugged in, under /run/media
+exec udiskie
+
+# Keep what was copied after the app it was copied from closes
+exec wl-clip-persist --clipboard regular
+
 include /etc/sway/config.d/*
