@@ -28,7 +28,7 @@ output_path = '~/.config/foot/colors.ini'
 input_path = '~/.config/matugen/templates/gtk.css'
 output_path = ['~/.config/gtk-3.0/gtk.css', '~/.config/gtk-4.0/gtk.css']
 
-# The ttt editor: config/ttt.json selects this theme by its file name.
+# The ttt editor: config/ttt/settings.json selects this theme by its file name.
 [templates.ttt]
 input_path = '~/.config/matugen/templates/ttt.json'
 output_path = '~/.config/ttt/themes/matugen.json'

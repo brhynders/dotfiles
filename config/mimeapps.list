@@ -3,7 +3,7 @@
 # installed application says it handles it.
 [Default Applications]
 
-# Text and code: ttt, the editor (config/ttt.desktop)
+# Text and code: ttt, the editor (config/ttt/ttt.desktop)
 text/plain=ttt.desktop;
 text/markdown=ttt.desktop;
 text/x-log=ttt.desktop;

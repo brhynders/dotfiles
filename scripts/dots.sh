@@ -643,13 +643,39 @@ exec_prune() {
 
 # ---- services ---------------------------------------------------------------
 
-SVC_ENABLE=() USVC_ENABLE=() RM_SVCS=() RM_USVCS=()
+SVC_ENABLE=() USVC_ENABLE=() SVC_START=() USVC_START=() RM_SVCS=() RM_USVCS=()
 
 svc_state() { # svc_state system|user UNIT: state in REPLY
 	local -a cmd=(systemctl)
 	if [[ $1 == user ]]; then cmd+=(--user); fi
 	REPLY=$("${cmd[@]}" is-enabled "$2" 2>/dev/null) || true
 	REPLY=${REPLY:-unknown}
+}
+
+# svc_stopped system|user UNIT: is an enabled unit down when it should be up?
+# Failed always counts. Inactive does not for a oneshot, which is done once it
+# has run: starting it would run it again on every apply.
+svc_stopped() {
+	local -a cmd=(systemctl)
+	local state type
+	if [[ $1 == user ]]; then cmd+=(--user); fi
+	state=$("${cmd[@]}" is-active "$2" 2>/dev/null) || true
+	case $state in
+	failed) return 0 ;;
+	inactive)
+		type=$("${cmd[@]}" show -p Type --value "$2" 2>/dev/null) || true
+		[[ $type != oneshot ]]
+		;;
+	*) return 1 ;;
+	esac
+}
+
+svc_start() { # svc_start system|user UNIT
+	if [[ $1 == user ]]; then
+		run systemctl --user start "$2"
+	else
+		run "${SUDO[@]}" systemctl start "$2"
+	fi
 }
 
 svc_change() { # svc_change system|user enable|disable UNIT
@@ -660,10 +686,10 @@ svc_change() { # svc_change system|user enable|disable UNIT
 	fi
 }
 
-# plan_services SCOPE WANTED_ARRAY ENABLE_ARRAY REMOVE_ARRAY STATE_NAME
+# plan_services SCOPE WANTED_ARRAY ENABLE_ARRAY REMOVE_ARRAY STATE_NAME START_ARRAY
 plan_services() {
 	local scope=$1 u
-	local -n _wanted=$2 _enable=$3 _rm=$4
+	local -n _wanted=$2 _enable=$3 _rm=$4 _start=$6
 	local -a tracked=()
 	local -A want=()
 	read_state "$5" tracked
@@ -673,7 +699,10 @@ plan_services() {
 		want[${u%.service}]=1
 		svc_state "$scope" "$u"
 		case $REPLY in
-		enabled | enabled-runtime | static | alias | indirect | generated) ;;
+		enabled | enabled-runtime) # enabled, but stopped or failed: start it
+			if svc_stopped "$scope" "$u"; then _start+=("$u"); fi
+			;;
+		static | alias | indirect | generated) ;;
 		*) _enable+=("$u") ;;
 		esac
 	done
@@ -716,8 +745,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 load_config
 plan_packages
-plan_services system SERVICES SVC_ENABLE RM_SVCS services
-plan_services user USER_SERVICES USVC_ENABLE RM_USVCS user_services
+plan_services system SERVICES SVC_ENABLE RM_SVCS services SVC_START
+plan_services user USER_SERVICES USVC_ENABLE RM_USVCS user_services USVC_START
 plan_files
 
 # Tracked files and directories that the config no longer provides.
@@ -858,8 +887,10 @@ if ((changed == 0)); then say "  ${#DESTS[@]} tracked, all up to date"; fi
 say "Services"
 for u in "${SVC_ENABLE[@]}"; do svc_change system enable "$u" || FAILED+=("$u"); done
 for u in "${USVC_ENABLE[@]}"; do svc_change user enable "$u" || FAILED+=("$u"); done
-if ((${#SVC_ENABLE[@]} + ${#USVC_ENABLE[@]} == 0)); then
-	say "  $((${#SERVICES[@]} + ${#USER_SERVICES[@]})) configured, all enabled"
+for u in "${SVC_START[@]}"; do svc_start system "$u" || FAILED+=("$u"); done
+for u in "${USVC_START[@]}"; do svc_start user "$u" || FAILED+=("$u"); done
+if ((${#SVC_ENABLE[@]} + ${#USVC_ENABLE[@]} + ${#SVC_START[@]} + ${#USVC_START[@]} == 0)); then
+	say "  $((${#SERVICES[@]} + ${#USER_SERVICES[@]})) configured, all enabled and running"
 fi
 
 if ((${#FAILED[@]})); then

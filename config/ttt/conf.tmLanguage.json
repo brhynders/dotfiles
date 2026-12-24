@@ -1,0 +1,35 @@
+{
+  "name": "Conf",
+  "scopeName": "source.conf",
+  "fileTypes": ["conf"],
+  "patterns": [
+    { "name": "comment.line.number-sign.conf", "match": "^\\s*[#;].*$" },
+    { "name": "entity.name.tag.section.conf", "match": "^\\s*\\[[^\\]]*\\]" },
+    {
+      "match": "^\\s*([^\\s=#\\[][^=]*?)\\s*(=)(?!>)\\s*(.*)$",
+      "captures": {
+        "1": { "name": "entity.other.attribute-name.conf" },
+        "2": { "name": "keyword.operator.assignment.conf" },
+        "3": { "patterns": [{ "include": "#value" }] }
+      }
+    },
+    {
+      "match": "(->|=>)\\s*(\\S.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.arrow.conf" },
+        "2": { "name": "string.unquoted.conf" }
+      }
+    },
+    { "include": "#value" }
+  ],
+  "repository": {
+    "value": {
+      "patterns": [
+        { "name": "variable.other.conf", "match": "\\{\\{[^}]*\\}\\}" },
+        { "name": "string.quoted.double.conf", "match": "\"[^\"]*\"" },
+        { "name": "string.quoted.single.conf", "match": "'[^']*'" },
+        { "name": "constant.numeric.conf", "match": "(?<![\\w.\\-/])\\d+(\\.\\d+)?(?![\\w.\\-/])" }
+      ]
+    }
+  }
+}
