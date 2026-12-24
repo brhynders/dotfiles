@@ -32,3 +32,8 @@ output_path = ['~/.config/gtk-3.0/gtk.css', '~/.config/gtk-4.0/gtk.css']
 [templates.ttt]
 input_path = '~/.config/matugen/templates/ttt.json'
 output_path = '~/.config/ttt/themes/matugen.json'
+
+# The luciole file manager, which picks the new colours up while running.
+[templates.luciole]
+input_path = '~/.config/matugen/templates/luciole.toml'
+output_path = '~/.config/luciole/colors.toml'
