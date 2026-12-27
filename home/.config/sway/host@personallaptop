@@ -1,0 +1,2 @@
+output * scale 1.25
+input type:touchpad scroll_factor 0.3

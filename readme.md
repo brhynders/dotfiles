@@ -1,1 +1,3 @@
-- simplify sway config (remove all other crap and organize with simple comments)
+- Add pushd and popd to bashrc aliases
+- Go through package list and remove crap
+- Clean up sway config

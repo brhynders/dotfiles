@@ -1,0 +1,87 @@
+configuration {
+    sidebar-mode: true;
+    show-icons: true;
+    terminal: "foot";
+    display-drun: "Apps";
+    display-projects: "Projects";
+    display-power: "Power";
+    display-wallpaper: "Wallpaper";
+    /* Typed letters only have to appear in order ("dtf" finds "dotfiles"),
+       best match first. */
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    /* $mod+a and $mod+d for tabs, as for moving between windows in sway;
+       $mod+w and $mod+s for up and down the list */
+    kb-mode-previous: "Alt+a,Shift+Left,Control+ISO_Left_Tab";
+    kb-mode-next: "Alt+d,Shift+Right,Control+Tab";
+    kb-row-up: "Alt+w,Up,Control+p";
+    kb-row-down: "Alt+s,Down,Control+n";
+}
+
+/* Start from nothing instead of on top of rofi's built-in (light) theme. */
+@theme "/dev/null"
+
+/* The colours used below (bg, fg, dim, field, selection, on-selection, accent,
+   on-accent) are generated from the wallpaper by matugen. */
+@import "~/.config/rofi/colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 600px;
+    background-color: @bg;
+    border: 2px;
+    border-color: @accent;
+}
+
+mainbox {
+    children: [ mode-switcher, inputbar, listview ];
+    padding: 8px;
+    spacing: 8px;
+}
+
+/* the tabs */
+button {
+    padding: 4px;
+    text-color: @dim;
+}
+
+button selected {
+    background-color: @accent;
+    text-color: @on-accent;
+}
+
+inputbar {
+    children: [ entry ];
+    padding: 6px 8px;
+    background-color: @field;
+}
+
+listview {
+    lines: 10;
+    scrollbar: false;
+}
+
+element {
+    padding: 4px 8px;
+    spacing: 8px;
+}
+
+element selected {
+    background-color: @selection;
+    text-color: @on-selection;
+}
+
+/* take the row's colours, so a selected row's text changes with it */
+element-text, element-icon {
+    background-color: inherit;
+    text-color: inherit;
+}
+
+element-icon {
+    size: 1em;
+}
