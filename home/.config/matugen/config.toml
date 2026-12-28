@@ -24,9 +24,14 @@ output_path = '~/.config/rofi/colors.rasi'
 input_path = '~/.config/matugen/templates/foot.ini'
 output_path = '~/.config/foot/colors.ini'
 
-[templates.gtk]
+# One template, two entries: matugen writes only one file per entry.
+[templates.gtk3]
 input_path = '~/.config/matugen/templates/gtk.css'
-output_path = ['~/.config/gtk-3.0/gtk.css', '~/.config/gtk-4.0/gtk.css']
+output_path = '~/.config/gtk-3.0/gtk.css'
+
+[templates.gtk4]
+input_path = '~/.config/matugen/templates/gtk.css'
+output_path = '~/.config/gtk-4.0/gtk.css'
 
 # The ttt editor: config/ttt/settings.json selects this theme by its file name.
 [templates.ttt]

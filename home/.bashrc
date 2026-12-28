@@ -16,7 +16,7 @@ sysa() {
 
 sysp() {
     pushd ~/dotfiles >/dev/null || return
-    git pull origin master && ca
+    git pull origin master && sysa
     popd >/dev/null
 }
 

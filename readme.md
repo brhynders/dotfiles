@@ -1,2 +1,1 @@
-- Go through package list and remove crap
 - Clean up sway config
