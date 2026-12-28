@@ -53,7 +53,7 @@ include ~/.config/sway/host
 # Basics:
 #
     # Launch config with editor
-    bindsym $mod+c exec $term ttt ~/dotfiles
+    bindsym $mod+c exec zeditor ~/dotfiles
 
     # Start a terminal
     bindsym $mod+Return exec $term

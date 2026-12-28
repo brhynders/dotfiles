@@ -1,1 +1,2 @@
 - Clean up sway config
+- Change mimelist default apps away from zed and onlyoffice
