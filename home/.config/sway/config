@@ -1,9 +1,9 @@
 # Variables
 set $mod Mod1
 set $left a
-#set $down j
-#set $up k
 set $right d
+set $up w
+set $down s
 set $term foot
 set $menu rofi -modes drun,projects:$HOME/.config/rofi/projects,power:$HOME/.config/rofi/powermenu,wallpaper:$HOME/.config/rofi/wallpaper -show
 
@@ -11,11 +11,8 @@ set $menu rofi -modes drun,projects:$HOME/.config/rofi/projects,power:$HOME/.con
 default_border pixel 1
 default_floating_border pixel 1
 smart_borders on
-# Space between windows, and between windows and the screen edge
-#gaps inner 6
 
 # Colours: $bg, $accent and the rest are generated from the wallpaper by matugen.
-# The wallpaper script does that; the first login has to run it to have any.
 exec test -e ~/.local/state/wallpaper || ~/.config/rofi/wallpaper
 include ~/.config/sway/colors
 #                       border   background text       indicator child_border
@@ -45,7 +42,6 @@ input type:touchpad {
 }
 
 # This machine's own settings (screen scale, touchpad speed) are in the file
-# host@<hostname> next to this one, which sysapply.sh links here as "host".
 include ~/.config/sway/host
 
 ### Key bindings

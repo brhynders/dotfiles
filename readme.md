@@ -1,3 +1,1 @@
-- config - change bash sysa, syss, sysp to just be simple aliases
 - config - clean up sway config
-- config - clean up organization of system.ini
