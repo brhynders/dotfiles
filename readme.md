@@ -1,5 +1,3 @@
-- Clean up organization of system.ini
-- Get rid of startup section and move to dotfiles scripts
-- Reorder operations: files first, then packages, then services
-- Clean up sway config
-- Get postgres startup script working
+- config - change bash sysa, syss, sysp to just be simple aliases
+- config - clean up sway config
+- config - clean up organization of system.ini

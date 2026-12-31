@@ -5,7 +5,7 @@ set $left a
 #set $up k
 set $right d
 set $term foot
-set $menu rofi -modes drun,projects:$HOME/.local/bin/projects,power:$HOME/.local/bin/powermenu,wallpaper:$HOME/.local/bin/wallpaper -show
+set $menu rofi -modes drun,projects:$HOME/.config/rofi/projects,power:$HOME/.config/rofi/powermenu,wallpaper:$HOME/.config/rofi/wallpaper -show
 
 # Window Borders
 default_border pixel 1
@@ -16,7 +16,7 @@ smart_borders on
 
 # Colours: $bg, $accent and the rest are generated from the wallpaper by matugen.
 # The wallpaper script does that; the first login has to run it to have any.
-exec test -e ~/.local/state/wallpaper || ~/.local/bin/wallpaper
+exec test -e ~/.local/state/wallpaper || ~/.config/rofi/wallpaper
 include ~/.config/sway/colors
 #                       border   background text       indicator child_border
 client.focused          $accent  $accent    $on_accent $accent   $accent
@@ -172,7 +172,7 @@ bindsym Shift+Print exec grim -g "$(slurp)"
 # Status Bar:
 bar {
     position top
-    status_command ~/.local/bin/statusline
+    status_command ~/.config/sway/statusline
     colors {
         statusline $fg
         background $bg

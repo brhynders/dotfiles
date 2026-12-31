@@ -11,7 +11,7 @@ alias ff='fastfetch'
 
 sysa() {
     ~/dotfiles/sysapply.sh
-    wallpaper
+    ~/.config/rofi/wallpaper
 }
 
 sysp() {

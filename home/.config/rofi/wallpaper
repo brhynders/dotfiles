@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # wallpaper [IMAGE]: make IMAGE the wallpaper and recolour everything from it
-# with matugen. IMAGE is a path, or the name of a file in ~/.backgrounds.
+# with matugen. IMAGE is a path, or the name of a file in ~/backgrounds.
 # Without IMAGE the current wallpaper is applied again (the first one in
-# ~/.backgrounds if there is none yet), which regenerates the colours.
+# ~/backgrounds if there is none yet), which regenerates the colours.
 #
 # Also the "wallpaper" tab of rofi, which runs this with no argument to get
 # the entries to list, then again with the entry that was picked.
 
-DIR=$HOME/.backgrounds
+DIR=$HOME/backgrounds
 # A link to the wallpaper in use. This is what sway shows, and how the choice
 # is remembered.
 CURRENT=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
@@ -28,7 +28,7 @@ fi
 [[ -n ${ROFI_RETV:-} ]] && exec >/dev/null 2>&1
 
 if [[ -z ${1:-} ]]; then
-	# One step only, so the link keeps pointing at ~/.backgrounds, not through it.
+	# One step only, so the link keeps pointing at ~/backgrounds, not through it.
 	{ img=$(readlink "$CURRENT") && [[ -f $img ]]; } || for img in "$DIR"/*; do break; done
 elif [[ -f $1 ]]; then
 	img=$(realpath -s "$1")
