@@ -28,9 +28,10 @@ fi
 [[ -n ${ROFI_RETV:-} ]] && exec >/dev/null 2>&1
 
 if [[ -z ${1:-} ]]; then
-	img=$(readlink -e "$CURRENT") || for img in "$DIR"/*; do break; done
+	# One step only, so the link keeps pointing at ~/.backgrounds, not through it.
+	{ img=$(readlink "$CURRENT") && [[ -f $img ]]; } || for img in "$DIR"/*; do break; done
 elif [[ -f $1 ]]; then
-	img=$(realpath "$1")
+	img=$(realpath -s "$1")
 else
 	img=$DIR/$1
 fi

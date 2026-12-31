@@ -89,6 +89,8 @@ done
 # folders that leaves empty.
 while read -r link; do
 	[[ -n ${links[$link]:-} ]] && continue
+	# Only links that mirror their own place are ours: ~/x -> home/x or home/x@host.
+	[[ $(readlink "$link") =~ ^"$repo/home/${link#"$HOME/"}"(@[A-Za-z0-9_-]+)?$ ]] || continue
 	run rm "$link"
 	rmdir -p --ignore-fail-on-non-empty "${link%/*}"
 done < <(find "$HOME" -xdev -type l -lname "$repo/home/*" 2>/dev/null)
