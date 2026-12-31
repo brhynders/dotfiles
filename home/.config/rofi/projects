@@ -18,4 +18,4 @@ fi
 # rofi stays open for as long as something holds this script's output.
 exec >/dev/null 2>&1
 
-[[ -d $DIR/$1 ]] && setsid -f foot -D "$DIR/$1" ttt "$DIR/$1"
+[[ -d $DIR/$1 ]] && setsid -f zeditor "$DIR/$1"
