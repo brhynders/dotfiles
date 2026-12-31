@@ -17,6 +17,7 @@ I_BRT=$'\uf185'
 I_WIFI=$'\uf1eb'
 I_RAM=$'\uefc5'
 I_CPU=$'\uf2db'
+I_DISK=$'\uf0a0'
 I_DATE=$'\uf073'
 I_TIME=$'\uf017'
 
@@ -89,6 +90,15 @@ get_cpu() {
 	REPLY="$I_CPU ${CPU_USAGE:-0}%"
 }
 
+# Used/available space on the root filesystem
+get_disk() {
+	local out
+	REPLY=
+	out=$(df -h --output=used,avail / 2>/dev/null |
+		awk 'NR == 2 { print $1 "/" $2 }') || return
+	[[ -n $out ]] && REPLY="$I_DISK $out"
+}
+
 get_date() { REPLY="$I_DATE $(date '+%b %d')"; }
 get_time() { REPLY="$I_TIME $(date '+%I:%M %p')"; }
 
@@ -98,7 +108,7 @@ echo "$$" >"$PIDFILE"
 
 while true; do
 	line=
-	for part in battery volume brightness wifi ram cpu date time; do
+	for part in battery volume brightness wifi ram cpu disk date time; do
 		"get_$part"
 		[[ -n $REPLY ]] && line+="${line:+ / }$REPLY"
 	done
