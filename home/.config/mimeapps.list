@@ -3,54 +3,54 @@
 # installed application says it handles it.
 [Default Applications]
 
-# Text and code: ttt, the editor (config/ttt/ttt.desktop)
-text/plain=ttt.desktop;
-text/markdown=ttt.desktop;
-text/x-log=ttt.desktop;
-text/csv=ttt.desktop;
-text/x-diff=ttt.desktop;
-text/x-patch=ttt.desktop;
-application/x-zerosize=ttt.desktop;
-application/x-shellscript=ttt.desktop;
-text/x-shellscript=ttt.desktop;
-application/json=ttt.desktop;
-application/yaml=ttt.desktop;
-application/x-yaml=ttt.desktop;
-text/x-yaml=ttt.desktop;
-application/toml=ttt.desktop;
-text/x-toml=ttt.desktop;
-application/xml=ttt.desktop;
-text/xml=ttt.desktop;
-text/css=ttt.desktop;
-text/javascript=ttt.desktop;
-application/javascript=ttt.desktop;
-text/x-typescript=ttt.desktop;
-text/x-python=ttt.desktop;
-application/x-ruby=ttt.desktop;
-text/x-ruby=ttt.desktop;
-text/x-elixir=ttt.desktop;
-text/x-lua=ttt.desktop;
-text/x-rust=ttt.desktop;
-text/x-go=ttt.desktop;
-text/x-java=ttt.desktop;
-text/x-csrc=ttt.desktop;
-text/x-chdr=ttt.desktop;
-text/x-c++src=ttt.desktop;
-text/x-c++hdr=ttt.desktop;
-text/x-makefile=ttt.desktop;
-text/x-cmake=ttt.desktop;
-application/sql=ttt.desktop;
-text/x-sql=ttt.desktop;
-application/x-desktop=ttt.desktop;
-text/x-ini=ttt.desktop;
-text/rust=ttt.desktop;
-text/x-kotlin=ttt.desktop;
-text/x-nix=ttt.desktop;
-text/x-dockerfile=ttt.desktop;
-text/x-readme=ttt.desktop;
+# Text and code: zed, the editor
+text/plain=dev.zed.Zed.desktop;
+text/markdown=dev.zed.Zed.desktop;
+text/x-log=dev.zed.Zed.desktop;
+text/csv=dev.zed.Zed.desktop;
+text/x-diff=dev.zed.Zed.desktop;
+text/x-patch=dev.zed.Zed.desktop;
+application/x-zerosize=dev.zed.Zed.desktop;
+application/x-shellscript=dev.zed.Zed.desktop;
+text/x-shellscript=dev.zed.Zed.desktop;
+application/json=dev.zed.Zed.desktop;
+application/yaml=dev.zed.Zed.desktop;
+application/x-yaml=dev.zed.Zed.desktop;
+text/x-yaml=dev.zed.Zed.desktop;
+application/toml=dev.zed.Zed.desktop;
+text/x-toml=dev.zed.Zed.desktop;
+application/xml=dev.zed.Zed.desktop;
+text/xml=dev.zed.Zed.desktop;
+text/css=dev.zed.Zed.desktop;
+text/javascript=dev.zed.Zed.desktop;
+application/javascript=dev.zed.Zed.desktop;
+text/x-typescript=dev.zed.Zed.desktop;
+text/x-python=dev.zed.Zed.desktop;
+application/x-ruby=dev.zed.Zed.desktop;
+text/x-ruby=dev.zed.Zed.desktop;
+text/x-elixir=dev.zed.Zed.desktop;
+text/x-lua=dev.zed.Zed.desktop;
+text/x-rust=dev.zed.Zed.desktop;
+text/x-go=dev.zed.Zed.desktop;
+text/x-java=dev.zed.Zed.desktop;
+text/x-csrc=dev.zed.Zed.desktop;
+text/x-chdr=dev.zed.Zed.desktop;
+text/x-c++src=dev.zed.Zed.desktop;
+text/x-c++hdr=dev.zed.Zed.desktop;
+text/x-makefile=dev.zed.Zed.desktop;
+text/x-cmake=dev.zed.Zed.desktop;
+application/sql=dev.zed.Zed.desktop;
+text/x-sql=dev.zed.Zed.desktop;
+application/x-desktop=dev.zed.Zed.desktop;
+text/x-ini=dev.zed.Zed.desktop;
+text/rust=dev.zed.Zed.desktop;
+text/x-kotlin=dev.zed.Zed.desktop;
+text/x-nix=dev.zed.Zed.desktop;
+text/x-dockerfile=dev.zed.Zed.desktop;
+text/x-readme=dev.zed.Zed.desktop;
 # .ts and .tsx: TypeScript, though the system takes them for other things
-text/vnd.trolltech.linguist=ttt.desktop;
-application/x-tiled-tsx=ttt.desktop;
+text/vnd.trolltech.linguist=dev.zed.Zed.desktop;
+application/x-tiled-tsx=dev.zed.Zed.desktop;
 
 # Folders and archives: luciole, which opens archives like folders
 inode/directory=dev.noctalia.luciole.desktop;
@@ -114,17 +114,16 @@ audio/x-ms-wma=mpv.desktop;
 audio/webm=mpv.desktop;
 audio/x-mpegurl=mpv.desktop;
 
-# Documents, spreadsheets and slides: onlyoffice
-application/vnd.openxmlformats-officedocument.wordprocessingml.document=onlyoffice-desktopeditors.desktop;
-application/msword=onlyoffice-desktopeditors.desktop;
-application/vnd.oasis.opendocument.text=onlyoffice-desktopeditors.desktop;
-application/rtf=onlyoffice-desktopeditors.desktop;
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=onlyoffice-desktopeditors.desktop;
-application/vnd.ms-excel=onlyoffice-desktopeditors.desktop;
-application/vnd.oasis.opendocument.spreadsheet=onlyoffice-desktopeditors.desktop;
-application/vnd.openxmlformats-officedocument.presentationml.presentation=onlyoffice-desktopeditors.desktop;
-application/vnd.ms-powerpoint=onlyoffice-desktopeditors.desktop;
-application/vnd.oasis.opendocument.presentation=onlyoffice-desktopeditors.desktop;
+# Documents, spreadsheets and slides: ibisOffice
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=ibisoffice.desktop;
+application/msword=ibisoffice.desktop;
+application/vnd.oasis.opendocument.text=ibisoffice.desktop;
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=ibisoffice.desktop;
+application/vnd.ms-excel=ibisoffice.desktop;
+application/vnd.oasis.opendocument.spreadsheet=ibisoffice.desktop;
+application/vnd.openxmlformats-officedocument.presentationml.presentation=ibisoffice.desktop;
+application/vnd.ms-powerpoint=ibisoffice.desktop;
+application/vnd.oasis.opendocument.presentation=ibisoffice.desktop;
 
 # Links that open Claude Code, which adds this line itself
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop;

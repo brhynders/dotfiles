@@ -1,2 +1,3 @@
 - Clean up sway config
-- Change mimelist default apps away from zed and onlyoffice
+- Clean up organization of system.ini
+- Get postgres startup script working
