@@ -1,3 +1,5 @@
-- Clean up sway config
 - Clean up organization of system.ini
+- Get rid of startup section and move to dotfiles scripts
+- Reorder operations: files first, then packages, then services
+- Clean up sway config
 - Get postgres startup script working

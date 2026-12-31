@@ -1,8 +1,0 @@
-{
-  "theme": "matugen",
-  "editor": {
-    "grammars": [
-      { "path": "grammars/conf.tmLanguage.json", "fileTypes": ["conf"] }
-    ]
-  }
-}
