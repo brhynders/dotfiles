@@ -9,24 +9,9 @@ alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 alias ff='fastfetch'
 
-sysa() {
-    ~/dotfiles/sysapply.sh
-    ~/.config/rofi/wallpaper
-}
-
-sysp() {
-    pushd ~/dotfiles >/dev/null || return
-    git pull origin master && sysa
-    popd >/dev/null
-}
-
-syss() {
-    pushd ~/dotfiles >/dev/null || return
-    git add .
-    git commit -m "updated dotfiles"
-    git push origin master
-    popd >/dev/null
-}
+alias sysa='~/dotfiles/sysapply.sh && ~/.config/rofi/wallpaper'
+alias syss='git add . && (git commit -m "updated dotfiles" || true) && git push origin master'
+alias sysp='git pull origin master && sysa'
 
 export PATH="$HOME/.local/bin:$PATH"
 export EDITOR="vim"
