@@ -1,5 +1,5 @@
 # Variables
-set $mod Mod1
+set $mod Mod4
 set $left a
 set $right d
 set $up w
@@ -39,6 +39,10 @@ input type:touchpad {
     tap enabled
     natural_scroll enabled
     middle_emulation enabled
+}
+
+input type:keyboard {
+    xkb_options "altwin:swap_alt_win"
 }
 
 # This machine's own settings (screen scale, touchpad speed) are in the file
