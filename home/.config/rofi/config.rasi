@@ -13,10 +13,10 @@ configuration {
     sorting-method: "fzf";
     /* $mod+a and $mod+d for tabs, as for moving between windows in sway;
        $mod+w and $mod+s for up and down the list */
-    kb-mode-previous: "Alt+a,Shift+Left,Control+ISO_Left_Tab";
-    kb-mode-next: "Alt+d,Shift+Right,Control+Tab";
-    kb-row-up: "Alt+w,Up,Control+p";
-    kb-row-down: "Alt+s,Down,Control+n";
+    kb-mode-previous: "Super+a,Shift+Left,Control+ISO_Left_Tab";
+    kb-mode-next: "Super+d,Shift+Right,Control+Tab";
+    kb-row-up: "Super+w,Up,Control+p";
+    kb-row-down: "Super+s,Down,Control+n";
 }
 
 /* Start from nothing instead of on top of rofi's built-in (light) theme. */
